@@ -5,6 +5,7 @@
 export type Category = 'eat' | 'drink' | 'play' | 'fun' | 'use';
 
 export interface Shop {
+  id?: string;         // 后端 POI id（静态回退数据没有）
   name: string;
   category: Category;
   emoji: string;

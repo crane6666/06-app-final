@@ -19,6 +19,7 @@ interface SeedPoi {
   latitude?: number;
   longitude?: number;
   categoryId: string;
+  direction?: string;
   gateId?: string;
   buildingId?: string;
   floorId?: string;
@@ -70,6 +71,7 @@ GATES.forEach((gate, gi) => {
             latitude: shop.lat,
             longitude: shop.lng,
             categoryId: shop.category,
+            direction,
             gateId: gate.id,
             buildingId: building.id,
             floorId,
@@ -90,6 +92,7 @@ GATES.forEach((gate, gi) => {
       latitude: shop.lat,
       longitude: shop.lng,
       categoryId: shop.category,
+      direction: 'inside',
       gateId: gate.id,
     });
   });
@@ -104,6 +107,7 @@ GATES.forEach((gate, gi) => {
       latitude: shop.lat,
       longitude: shop.lng,
       categoryId: shop.category,
+      direction: 'outside',
       gateId: gate.id,
     });
   });

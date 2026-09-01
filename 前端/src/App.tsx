@@ -1,15 +1,23 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { AnimatePresence, MotionConfig, motion, useAnimation, type PanInfo } from 'framer-motion';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  GATES, CATEGORIES, getCategoryColor, getCategoryName, getTotalShopCount, getGrandTotalShops, searchAllShops, CAT_EMOJI,
-  PROMOTIONS, PROMO_DAY_ORDER, getAllShopMarkers,
+  CATEGORIES, getCategoryColor, getCategoryName, getTotalShopCount, CAT_EMOJI,
 } from './data';
 import type { Gate, Shop, Building, Floor } from './data';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { useTheme } from './hooks/useTheme';
 import { useIsMobile } from './hooks/useIsMobile';
+import { useAppData } from './contexts/DataContext';
+import { useAuth } from './contexts/AuthContext';
+import {
+  fetchComments as apiFetchComments,
+  toggleFavorite as apiToggleFavorite,
+  fetchMyFavorites as apiFetchMyFavorites,
+  postComment as apiPostComment,
+} from './api';
 import SettingsPanel from './components/SettingsPanel';
 import './App.css';
 
@@ -53,12 +61,31 @@ function toGCJ(lat: number, lng: number): [number, number] {
 type Page = 'welcome' | 'gates' | 'gateDetail';
 type ViewMode = 'list' | 'map';
 
+/* ===== 数据工具（替代 data.ts 中绑定静态 GATES 的函数） ===== */
+function grandTotalShops(gates: Gate[]): number {
+  return gates.reduce((sum, g) => sum + getTotalShopCount(g), 0);
+}
+
+/** 所有带坐标的店铺（用于地图店铺级打点），与 data.ts 的 getAllShopMarkers 逻辑一致 */
+function shopMarkersOf(gates: Gate[]) {
+  const markers: { lat: number; lng: number; shop: Shop; gate: Gate; building: Building }[] = [];
+  gates.forEach((g) => {
+    [...g.insideBuildings, ...g.outsideBuildings].forEach((b) => {
+      b.floors.forEach((f) => f.shops.forEach((s) => {
+        if (s.lat !== undefined && s.lng !== undefined) markers.push({ lat: s.lat, lng: s.lng, shop: s, gate: g, building: b });
+      }));
+    });
+  });
+  return markers;
+}
+
 /* ===== PAGE TRANSITION ===== */
 const pageTransition = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -20 }, transition: { duration: 0.35, ease: 'easeInOut' as const } };
 
 /* ===== MAIN APP ===== */
 export default function App() {
   const isMobile = useIsMobile();
+  const { gates, loading } = useAppData();
   const [page, setPage] = useState<Page>('welcome');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [selectedGate, setSelectedGate] = useState<Gate | null>(null);
@@ -70,6 +97,21 @@ export default function App() {
   const goToGate = (gate: Gate) => { setSelectedGate(gate); setPage('gateDetail'); setViewMode('list'); window.scrollTo(0, 0); };
   const goBack = () => { if (page === 'gateDetail') { setPage('gates'); setSelectedGate(null); } else if (page === 'gates') { setPage('welcome'); } };
   const openShop = (shop: Shop, gateName: string, building?: string, floor?: string, location = '校内') => { setSelectedShop({ shop, gateName, building, floor, location }); };
+
+  // selectedGate 在 API 数据加载后可能失效（静态 → API 切换），按 id 重新对齐
+  const activeGate = useMemo(
+    () => gates.find(g => g.id === selectedGate?.id) ?? null,
+    [gates, selectedGate]
+  );
+
+  if (loading && gates.length === 0) {
+    return (
+      <div className="app-loading">
+        <div className="app-loading-spinner" />
+        <p>正在加载燕大生活指南…</p>
+      </div>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion={isMobile ? 'always' : 'never'}>
@@ -85,9 +127,9 @@ export default function App() {
               <GatesView onBack={goBack} onSelectGate={goToGate} viewMode={viewMode} onToggleView={() => setViewMode(vm => vm === 'list' ? 'map' : 'list')} onOpenShop={openShop} />
             </motion.div>
           )}
-          {page === 'gateDetail' && selectedGate && (
+          {page === 'gateDetail' && activeGate && (
             <motion.div key="gateDetail" {...pageTransition}>
-              <GateDetailView gate={selectedGate} onBack={goBack} onOpenShop={openShop} viewMode={viewMode}
+              <GateDetailView gate={activeGate} onBack={goBack} onOpenShop={openShop} viewMode={viewMode}
                 onToggleView={() => { setFocusBuilding(null); setViewMode(vm => vm === 'list' ? 'map' : 'list'); }}
                 onLocateOnMap={(b) => { setFocusBuilding(b ?? null); setViewMode('map'); }}
                 mapFocusBuilding={focusBuilding} />
@@ -111,11 +153,12 @@ export default function App() {
 
 /* ========== WELCOME VIEW ========== */
 function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop }: { onStart: () => void; onSelectGate: (g: Gate) => void; viewMode: ViewMode; onToggleView: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void }) {
+  const { gates: GATES, promotions: PROMOTIONS, promoDayOrder: PROMO_DAY_ORDER, source } = useAppData();
   if (viewMode === 'map') return <MapView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={onSelectGate} />;
 
   const stats = [
     { emoji: '🚪', value: GATES.length, label: '校门' },
-    { emoji: '🏪', value: getGrandTotalShops(), label: '店铺' },
+    { emoji: '🏪', value: grandTotalShops(GATES), label: '店铺' },
     { emoji: '📋', value: 5, label: '分类' },
   ];
 
@@ -137,7 +180,7 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
           <h1 className="welcome-title">
             探索校园周边的<br /><span className="gradient-text">每一个角落</span>
           </h1>
-          <p className="welcome-subtitle">7个校门 · {getGrandTotalShops()}家真实店铺推荐 · 从食堂档口到商圈美食</p>
+          <p className="welcome-subtitle">7个校门 · {grandTotalShops(GATES)}家真实店铺推荐 · 从食堂档口到商圈美食{source === 'api' ? '' : '（离线数据）'}</p>
         </motion.div>
 
         {/* Stats */}
@@ -205,6 +248,7 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
 
 /* ========== GATES VIEW ========== */
 function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }: { onBack: () => void; onSelectGate: (g: Gate) => void; viewMode: ViewMode; onToggleView: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void }) {
+  const { gates: GATES } = useAppData();
   if (viewMode === 'map') return <MapView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={onSelectGate} />;
 
   return (
@@ -264,6 +308,7 @@ function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }:
 
 /* ========== GATE DETAIL VIEW ========== */
 function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLocateOnMap, mapFocusBuilding }: { gate: Gate; onBack: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void; viewMode: ViewMode; onToggleView: () => void; onLocateOnMap?: (b?: Building) => void; mapFocusBuilding?: Building | null; }) {
+  const { gates: GATES, searchAllShops } = useAppData();
   const [activeCat, setActiveCat] = useState('all');
   const [activeSection, setActiveSection] = useState<'inside' | 'outside'>('inside');
   const [searchQuery, setSearchQuery] = useState('');
@@ -445,6 +490,7 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
 
 /* ========== MAP VIEW ========== */
 function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, onViewList }: { onToggleView: () => void; highlightGate?: Gate | null; highlightBuilding?: Building | null; onOpenShop?: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void; onViewList?: (gate: Gate) => void }) {
+  const { gates: GATES } = useAppData();
   const { isGlass } = useTheme();
   const mapRef = useRef<L.Map | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -536,8 +582,8 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
     const readyT = window.setTimeout(() => setReady(true), 1200);
     timeoutsRef.current.push(readyT);
 
-    // 店铺级打点：CSV 中带真实坐标的店（校外美食街、城市周边等）
-    getAllShopMarkers().forEach(({ lat, lng, shop, gate, building }, i) => {
+    // 店铺级打点：带真实坐标的店（校外美食街、城市周边等）
+    shopMarkersOf(GATES).forEach(({ lat, lng, shop, gate, building }, i) => {
       const cm = L.circleMarker(toGCJ(lat, lng), {
         radius: 6,
         color: '#ffffff',
@@ -566,7 +612,7 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
       map.remove();
       mapRef.current = null;
     };
-  }, [highlightGate, isGlass]);
+  }, [highlightGate, isGlass, GATES]);
 
   useEffect(() => {
     if (mapRef.current && selectedLocation) {
@@ -619,7 +665,7 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
             <h3 className="map-title">🗺️ 燕大生活地图</h3>
             <span className="map-subtitle">{selectedLocation ? `${locEmoji} ${locName}` : '点击标记探索'}</span>
           </div>
-          <div className="map-count-badge" style={{ background: gateColor + '18', color: gateColor }}>🏪 {selectedLocation ? locCount : getGrandTotalShops()}家</div>
+          <div className="map-count-badge" style={{ background: gateColor + '18', color: gateColor }}>🏪 {selectedLocation ? locCount : grandTotalShops(GATES)}家</div>
         </div>
       </div>
       <div className="map-main">
@@ -717,6 +763,38 @@ export function AppWithTheme({ forceTheme }: { forceTheme?: 'classic' | 'glass' 
 function ShopModal({ data, onClose }: { data: { shop: Shop; gateName: string; building?: string; floor?: string; location: string }; onClose: () => void }) {
   const { shop, gateName, building, floor, location } = data;
   const color = getCategoryColor(shop.category);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  // 收藏状态（仅 API 数据 + 已登录时可用）
+  const { data: favoriteIds } = useQuery({
+    queryKey: ['favorites'],
+    queryFn: apiFetchMyFavorites,
+    enabled: Boolean(user && shop.id),
+  });
+  const isFavorite = Boolean(shop.id && favoriteIds?.includes(shop.id));
+
+  const favoriteMutation = useMutation({
+    mutationFn: (poiId: string) => apiToggleFavorite(poiId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['favorites'] }),
+  });
+
+  // 评论
+  const { data: comments, isLoading: commentsLoading } = useQuery({
+    queryKey: ['comments', shop.id],
+    queryFn: () => apiFetchComments(shop.id!),
+    enabled: Boolean(shop.id),
+  });
+
+  const [commentText, setCommentText] = useState('');
+  const [commentRating, setCommentRating] = useState(5);
+  const commentMutation = useMutation({
+    mutationFn: () => apiPostComment(shop.id!, commentText.trim(), commentRating),
+    onSuccess: () => {
+      setCommentText('');
+      queryClient.invalidateQueries({ queryKey: ['comments', shop.id] });
+    },
+  });
 
   return (
     <motion.div className="modal-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
@@ -729,6 +807,15 @@ function ShopModal({ data, onClose }: { data: { shop: Shop; gateName: string; bu
           <span className="modal-emoji">{shop.emoji}</span>
           <h2>{shop.name}</h2>
           <span className="modal-cat">{CAT_EMOJI[shop.category]} {getCategoryName(shop.category)}</span>
+          {shop.id && (
+            <button
+              className={`modal-fav-btn ${isFavorite ? 'active' : ''}`}
+              onClick={() => user ? favoriteMutation.mutate(shop.id!) : undefined}
+              title={user ? (isFavorite ? '取消收藏' : '收藏') : '登录后可收藏'}
+            >
+              {isFavorite ? '♥ 已收藏' : '♡ 收藏'}
+            </button>
+          )}
         </div>
 
         <div className="modal-body">
@@ -754,6 +841,58 @@ function ShopModal({ data, onClose }: { data: { shop: Shop; gateName: string; bu
             <h4>⭐ 推荐理由</h4>
             <p>{shop.recommend}</p>
           </div>
+
+          {/* 评论与收藏（需要 API 数据） */}
+          {shop.id ? (
+            <div className="modal-card modal-comments">
+              <h4>💬 同学评论 {comments ? `(${comments.length})` : ''}</h4>
+              {user ? (
+                <div className="comment-composer">
+                  <div className="comment-rating">
+                    {[1, 2, 3, 4, 5].map(n => (
+                      <button key={n} className={n <= commentRating ? 'on' : ''} onClick={() => setCommentRating(n)}>{n <= commentRating ? '★' : '☆'}</button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={commentText}
+                    placeholder="说说你的真实体验…"
+                    rows={2}
+                    onChange={e => setCommentText(e.target.value)}
+                  />
+                  <button
+                    className="comment-submit"
+                    disabled={!commentText.trim() || commentMutation.isPending}
+                    onClick={() => commentMutation.mutate()}
+                  >
+                    {commentMutation.isPending ? '发布中…' : '发布'}
+                  </button>
+                  {commentMutation.isError && <p className="comment-error">发布失败：{(commentMutation.error as Error).message}</p>}
+                </div>
+              ) : (
+                <p className="comment-login-hint">登录后可以评论和收藏这家店（见右下角设置面板）</p>
+              )}
+              {commentsLoading && <p className="comment-login-hint">评论加载中…</p>}
+              {comments && comments.length === 0 && !commentsLoading && <p className="comment-login-hint">还没有评论，来抢第一楼</p>}
+              {comments && comments.length > 0 && (
+                <ul className="comment-list">
+                  {comments.map(c => (
+                    <li key={c.id} className="comment-item">
+                      <div className="comment-head">
+                        <span className="comment-author">{c.user.name || '匿名同学'}</span>
+                        {c.rating != null && <span className="comment-stars">{'★'.repeat(c.rating)}{'☆'.repeat(5 - c.rating)}</span>}
+                      </div>
+                      <p className="comment-content">{c.content}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div className="modal-card">
+              <h4>💬 同学评论</h4>
+              <p className="comment-login-hint">当前为离线数据，连接后端后可查看评论与收藏</p>
+            </div>
+          )}
         </div>
       </motion.div>
     </motion.div>

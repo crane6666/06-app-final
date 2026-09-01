@@ -126,6 +126,7 @@ model POI {
   building   Building? @relation(fields: [buildingId], references: [id])
   floorId    String?
   floor      Floor?    @relation(fields: [floorId], references: [id])
+  direction  String? // inside / outside（无建筑归属的散点用）
 
   comments   Comment[]
   favorites  Favorite[]

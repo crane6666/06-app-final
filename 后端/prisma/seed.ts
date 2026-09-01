@@ -24,7 +24,7 @@ interface SeedData {
   pois: {
     id: string; name: string; description?: string; price?: string; recommend?: string;
     source?: string; tags?: string; images?: string; latitude?: number; longitude?: number;
-    categoryId: string; gateId?: string; buildingId?: string; floorId?: string;
+    categoryId: string; direction?: string; gateId?: string; buildingId?: string; floorId?: string;
   }[];
   promotions: {
     brand: string; day: string; deal: string; type: string; note?: string | null;
@@ -80,6 +80,7 @@ async function main() {
         latitude: p.latitude ?? null, longitude: p.longitude ?? null,
         categoryId: p.categoryId, gateId: p.gateId ?? null,
         buildingId: p.buildingId ?? null, floorId: p.floorId ?? null,
+        direction: p.direction ?? null,
       },
     });
   }
