@@ -1,7 +1,7 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Search, List, Compass } from 'lucide-react';
+import { Search } from 'lucide-react';
 import {
   CATEGORIES, getCategoryColor, getCategoryName, getTotalShopCount,
 } from './data';
@@ -17,13 +17,13 @@ import {
   postComment as apiPostComment,
 } from './api';
 import SettingsPanel from './components/SettingsPanel';
+import PromotionsView from './components/PromotionsView';
+import Sidebar from './components/Sidebar';
+import type { Page } from './nav';
 import ExploreView from './components/ExploreView';
-import { GATE_COLORS } from './theme';
 import './App.css';
 
 /* ===== TYPES ===== */
-type Page = 'welcome' | 'gates' | 'gateDetail';
-type ViewMode = 'list' | 'map';
 
 /* ===== 数据工具（替代 data.ts 中绑定静态 GATES 的函数） ===== */
 function grandTotalShops(gates: Gate[]): number {
@@ -38,17 +38,23 @@ const pageTransition = { initial: { opacity: 0, y: 20 }, animate: { opacity: 1, 
 export default function App() {
   const isMobile = useIsMobile();
   const { gates, loading } = useAppData();
-  const [page, setPage] = useState<Page>('welcome');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [page, setPage] = useState<Page>('home');
   const [selectedGate, setSelectedGate] = useState<Gate | null>(null);
   const [selectedShop, setSelectedShop] = useState<{ shop: Shop; gateName: string; building?: string; floor?: string; location: string } | null>(null);
-  const [focusBuilding, setFocusBuilding] = useState<Building | null>(null);
+  const [exploreGate, setExploreGate] = useState<Gate | null>(null);
+  const [exploreBuilding, setExploreBuilding] = useState<Building | null>(null);
 
-  // Navigation helpers
-  const goToGates = () => { setPage('gates'); setViewMode('list'); };
-  const goToGate = (gate: Gate) => { setSelectedGate(gate); setPage('gateDetail'); setViewMode('list'); window.scrollTo(0, 0); };
-  const goBack = () => { if (page === 'gateDetail') { setPage('gates'); setSelectedGate(null); } else if (page === 'gates') { setPage('welcome'); } };
-  const openShop = (shop: Shop, gateName: string, building?: string, floor?: string, location = '校内') => { setSelectedShop({ shop, gateName, building, floor, location }); };
+  const goTo = useCallback((p: Page) => { setPage(p); window.scrollTo(0, 0); }, []);
+  const goToGate = useCallback((gate: Gate) => { setSelectedGate(gate); setPage('gateDetail'); window.scrollTo(0, 0); }, []);
+  const openShop = useCallback((shop: Shop, gateName: string, building?: string, floor?: string, location = '校内') => {
+    setSelectedShop({ shop, gateName, building, floor, location });
+  }, []);
+  const locateOnSchema = useCallback((gate: Gate, building?: Building) => {
+    setExploreGate(gate);
+    setExploreBuilding(building ?? null);
+    setPage('explore');
+    window.scrollTo(0, 0);
+  }, []);
 
   // selectedGate 在 API 数据加载后可能失效（静态 → API 切换），按 id 重新对齐
   const activeGate = useMemo(
@@ -67,60 +73,66 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion={isMobile ? 'always' : 'never'}>
-      <div className="app">
-        <AnimatePresence mode="wait">
-          {page === 'welcome' && (
-            <motion.div key="welcome" {...pageTransition}>
-              <WelcomeView onStart={goToGates} onSelectGate={goToGate} viewMode={viewMode} onToggleView={() => setViewMode(vm => vm === 'list' ? 'map' : 'list')} onOpenShop={openShop} />
-            </motion.div>
-          )}
-          {page === 'gates' && (
-            <motion.div key="gates" {...pageTransition}>
-              <GatesView onBack={goBack} onSelectGate={goToGate} viewMode={viewMode} onToggleView={() => setViewMode(vm => vm === 'list' ? 'map' : 'list')} onOpenShop={openShop} />
-            </motion.div>
-          )}
-          {page === 'gateDetail' && activeGate && (
-            <motion.div key="gateDetail" {...pageTransition}>
-              <GateDetailView gate={activeGate} onBack={goBack} onOpenShop={openShop} viewMode={viewMode}
-                onToggleView={() => { setFocusBuilding(null); setViewMode(vm => vm === 'list' ? 'map' : 'list'); }}
-                onLocateOnMap={(b) => { setFocusBuilding(b ?? null); setViewMode('map'); }}
-                mapFocusBuilding={focusBuilding} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="app-shell">
+        <Sidebar page={page} onNavigate={goTo} />
+        <main className="app">
+          <AnimatePresence mode="wait">
+            {page === 'home' && (
+              <motion.div key="home" {...pageTransition}>
+                <WelcomeView onBrowse={() => goTo('gates')} onExplore={() => goTo('explore')} onPromotions={() => goTo('promotions')} />
+              </motion.div>
+            )}
+            {page === 'gates' && (
+              <motion.div key="gates" {...pageTransition}>
+                <GatesView onSelectGate={goToGate} />
+              </motion.div>
+            )}
+            {page === 'gateDetail' && activeGate && (
+              <motion.div key={'gateDetail-' + activeGate.id} {...pageTransition}>
+                <GateDetailView gate={activeGate} onBack={() => goTo('gates')} onOpenShop={openShop} onLocate={(b) => locateOnSchema(activeGate, b)} />
+              </motion.div>
+            )}
+            {page === 'explore' && (
+              <motion.div key="explore" {...pageTransition}>
+                <ExploreView onOpenShop={openShop} onViewList={goToGate} initialGate={exploreGate} initialBuilding={exploreBuilding} />
+              </motion.div>
+            )}
+            {page === 'promotions' && (
+              <motion.div key="promotions" {...pageTransition}>
+                <PromotionsView />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-        {/* Shop Detail Modal - Global */}
-        <AnimatePresence>
-          {selectedShop && (
-            <ShopModal data={selectedShop} onClose={() => setSelectedShop(null)} />
-          )}
-        </AnimatePresence>
+          {/* Shop Detail Modal - Global */}
+          <AnimatePresence>
+            {selectedShop && (
+              <ShopModal data={selectedShop} onClose={() => setSelectedShop(null)} />
+            )}
+          </AnimatePresence>
 
-        {/* Settings Panel - Global */}
-        <SettingsPanel />
+          {/* Settings Panel - Global */}
+          <SettingsPanel />
+        </main>
       </div>
     </MotionConfig>
   );
 }
 
 /* ========== WELCOME VIEW ========== */
-function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop }: { onStart: () => void; onSelectGate: (g: Gate) => void; viewMode: ViewMode; onToggleView: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void }) {
+function WelcomeView({ onBrowse, onExplore, onPromotions }: { onBrowse: () => void; onExplore: () => void; onPromotions: () => void }) {
   const { gates: GATES, promotions: PROMOTIONS, promoDayOrder: PROMO_DAY_ORDER } = useAppData();
-  if (viewMode === 'map') return <ExploreView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={onSelectGate} />;
 
+  // 今天是哪个优惠组（周日归入周末）
+  const todayGroup = (() => {
+    const d = new Date().getDay();
+    return d === 0 || d === 6 ? '周末' : PROMO_DAY_ORDER[d - 1];
+  })();
+  const todayDeals = PROMOTIONS.filter(p => p.dayGroup === todayGroup).slice(0, 3);
 
   return (
     <div className="welcome-page">
-      <div className="welcome-bg-gradient" />
-      <div className="welcome-bg-pattern" />
-
       <div className="welcome-content">
-        {/* Mode Switcher */}
-        <div className="mode-bar">
-          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
-          <button className="mode-btn" onClick={onToggleView}><Compass size={14} style={{ verticalAlign: -2, marginRight: 6 }} />探索</button>
-        </div>
-
         {/* Masthead · 画册扉页 */}
         <motion.div className="masthead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.4 }}>
           <div className="masthead-kicker">燕山大学 · 校园生活指南</div>
@@ -133,47 +145,30 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
           </div>
         </motion.div>
 
-        {/* Gate Chips */}
-        <motion.div className="welcome-gates-section" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.4 }}>
-          <h3 className="section-title">7个校门全覆盖</h3>
-          <div className="gate-chips">
-            {GATES.map((gate, i) => (
-              <button key={gate.id} className="gate-chip" onClick={() => onSelectGate(gate)}>
-                <span className="chip-num" style={{ background: GATE_COLORS[i] }}>{gate.number}</span>
-                <span className="chip-name">{gate.shortName}</span>
-              </button>
-            ))}
-          </div>
-        </motion.div>
-
         {/* CTA */}
-        <motion.div className="welcome-cta" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.4 }}>
-          <motion.button className="btn-primary" whileTap={{ scale: 0.98 }} onClick={onStart}>
-            开始探索 <span>→</span>
-          </motion.button>
-          <p className="hint">点击按钮浏览全校门生活指南</p>
+        <motion.div className="welcome-cta" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.35 }}>
+          <button className="btn-primary" onClick={onBrowse}>开始探索 <span>→</span></button>
+          <button className="btn-ghost" onClick={onExplore}>打开探索地图</button>
         </motion.div>
 
-        {/* 薅羊毛日历（调研数据 65-127） */}
-        <motion.div className="welcome-gates-section" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.4 }}>
-          <h3 className="section-title">薅羊毛日历</h3>
-          <p style={{ fontSize: 13, color: '#888', marginTop: -4, marginBottom: 12 }}>按星期整理的品牌优惠活动，照着日子吃更划算</p>
-          <div className="promo-grid">
-            {PROMO_DAY_ORDER.map(day => (
-              <div key={day} className="promo-day-card">
-                <div className="promo-day-title">{day}</div>
-                {PROMOTIONS.filter(p => p.dayGroup === day).map((p, i) => (
-                  <div key={`${p.brand}-${i}`} className="promo-item">
-                    <div className="promo-text">
-                      <span className="promo-brand">{p.brand}<em>{p.type}</em></span>
-                      <span className="promo-deal">{p.deal}</span>
-                      {p.note && <span className="promo-note">{p.note}</span>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
+        {/* 今日薅羊毛 teaser */}
+        <motion.div className="today-promo" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.35 }}>
+          <div className="tp-head">
+            <h3 className="section-title">今日薅羊毛 · {todayGroup}</h3>
           </div>
+          {todayDeals.length === 0 ? (
+            <p className="tp-empty">今天暂无收录的优惠，去日历里翻翻其他日子</p>
+          ) : (
+            <div className="tp-list">
+              {todayDeals.map((p, i) => (
+                <div key={i} className="tp-item">
+                  <span className="tp-brand">{p.brand}<em>{p.type}</em></span>
+                  <span className="tp-deal">{p.deal}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <button className="tp-more" onClick={onPromotions}>查看全部 {PROMOTIONS.length} 条优惠 →</button>
         </motion.div>
 
         <footer className="page-footer">
@@ -185,29 +180,23 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
 }
 
 /* ========== GATES VIEW ========== */
-function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }: { onBack: () => void; onSelectGate: (g: Gate) => void; viewMode: ViewMode; onToggleView: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void }) {
+function GatesView({ onSelectGate }: { onSelectGate: (g: Gate) => void }) {
   const { gates: GATES } = useAppData();
-  if (viewMode === 'map') return <ExploreView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={onSelectGate} />;
 
   return (
     <div className="gates-page">
       {/* Header */}
       <header className="gates-header">
-        <button className="btn-back" onClick={onBack}>← 返回</button>
+        <div className="masthead-kicker">第贰编 · 校门导览</div>
         <h1 className="gates-title">选择校门</h1>
         <p className="gates-subtitle">7个校门 · 点击探索每一个角落</p>
-        {/* Mode Switcher */}
-        <div className="mode-bar compact">
-          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
-          <button className="mode-btn" onClick={onToggleView}><Compass size={14} style={{ verticalAlign: -2, marginRight: 6 }} />探索</button>
-        </div>
       </header>
 
       {/* Gate Cards */}
       <main className="gates-grid">
         {GATES.map((gate, i) => (
           <motion.button key={gate.id} className="gate-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.3 }} whileTap={{ scale: 0.99 }} onClick={() => onSelectGate(gate)}>
-            <div className="gate-card-img" style={{ backgroundImage: `url(/images/gate${i === 0 ? '1' : i === 1 ? '2' : i === 2 ? '3' : i === 3 ? '4' : i === 4 ? '5' : i === 5 ? '6' : '7'}.jpg)` }}>
+            <div className="gate-card-img" style={{ backgroundImage: `url(/images/gate${i + 1}.jpg)` }}>
               <div className="gate-card-overlay" />
               <div className="gate-card-badge">{gate.number}号门</div>
             </div>
@@ -245,7 +234,7 @@ function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }:
 }
 
 /* ========== GATE DETAIL VIEW ========== */
-function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLocateOnMap, mapFocusBuilding }: { gate: Gate; onBack: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void; viewMode: ViewMode; onToggleView: () => void; onLocateOnMap?: (b?: Building) => void; mapFocusBuilding?: Building | null; }) {
+function GateDetailView({ gate, onBack, onOpenShop, onLocate }: { gate: Gate; onBack: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void; onLocate?: (b: Building) => void }) {
   const { gates: GATES, searchAllShops } = useAppData();
   const [activeCat, setActiveCat] = useState('all');
   const [activeSection, setActiveSection] = useState<'inside' | 'outside'>('inside');
@@ -268,7 +257,6 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
   const gateIdx = GATES.findIndex(g => g.id === gate.id);
   const heroImg = ['/images/gate1.jpg', '/images/gate2.jpg', '/images/gate3.jpg', '/images/gate4.jpg', '/images/gate5.jpg', '/images/gate6.jpg', '/images/gate7.jpg'][gateIdx] || '/images/gate1.jpg';
 
-  if (viewMode === 'map') return <ExploreView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={() => onToggleView()} initialGate={gate} initialBuilding={mapFocusBuilding} />;
 
   return (
     <div className="gate-detail-page">
@@ -288,12 +276,6 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
 
       {/* Controls */}
       <div className="detail-controls">
-        {/* Mode Switcher */}
-        <div className="mode-bar compact">
-          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
-          <button className="mode-btn" onClick={onToggleView}><Compass size={14} style={{ verticalAlign: -2, marginRight: 6 }} />探索</button>
-        </div>
-
         {/* Section Tabs */}
         <div className="detail-section-tabs">
           <button className={`detail-section-tab ${activeSection === 'inside' ? 'active' : ''}`} onClick={() => setActiveSection('inside')}>
@@ -361,8 +343,8 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
                 <div key={b.id} className="detail-building" style={{ '--accent': b.accentColor } as React.CSSProperties}>
                   <div className="db-header" onClick={() => toggleBuilding(b.id)}>
                     <div className="db-info"><h3>{b.name}</h3><p>{b.description}</p></div>
-                    {onLocateOnMap && (
-                      <button className="db-locate" title="在示意图中查看" onClick={e => { e.stopPropagation(); onLocateOnMap(b); }}>看位置</button>
+                    {onLocate && (
+                      <button className="db-locate" title="在示意图中查看" onClick={e => { e.stopPropagation(); onLocate && onLocate(b); }}>看位置</button>
                     )}
                     <span className="db-toggle">{expanded ? '▼' : '▶'}</span>
                   </div>

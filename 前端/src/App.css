@@ -1851,3 +1851,155 @@ img { max-width: 100%; height: auto; }
 .schema-stamp text { fill: var(--accent); font-size: 10px; font-weight: 900; font-family: var(--font-serif); letter-spacing: 2px; opacity: 0.9; }
 .schema-gate circle { stroke: var(--card-bg); stroke-width: 2.5; }
 .schema-gate.selected circle { stroke: var(--text-primary); stroke-width: 3; }
+
+/* ===== 全局导航：侧边栏（桌面） / 底部标签栏（移动） ===== */
+.app-shell {
+  display: flex;
+  align-items: stretch;
+  max-width: 980px;
+  margin: 0 auto;
+  min-height: 100dvh;
+}
+
+.app main, main.app { min-width: 0; }
+
+.side-nav {
+  width: 200px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 26px 14px 18px;
+  border-right: var(--card-border);
+  background: var(--bg-body);
+}
+
+.side-brand { padding: 2px 10px 20px; }
+.brand-seal {
+  width: 42px; height: 42px;
+  border: 2px solid var(--accent); border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 22px; font-weight: 900;
+  color: var(--accent);
+  transform: rotate(-5deg);
+  margin-bottom: 14px;
+}
+.brand-name { font-family: var(--font-serif); font-size: 17px; font-weight: 900; color: var(--text-primary); letter-spacing: 1px; }
+.brand-sub { font-size: 9px; letter-spacing: 2.5px; color: var(--text-tertiary); margin-top: 4px; }
+
+.side-group { display: flex; flex-direction: column; gap: 4px; }
+
+.side-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 12px;
+  border-radius: 2px;
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+.side-item:hover { color: var(--text-primary); background: var(--modal-tag-bg); }
+.side-item.active { background: var(--text-primary); color: var(--text-inverse); }
+.side-item .si-label { flex: 1; }
+.side-item .si-num { font-family: var(--font-serif); font-size: 11px; color: var(--text-tertiary); }
+.side-item.active .si-num { color: var(--accent); }
+
+.side-foot { margin-top: auto; padding: 0 6px; }
+.side-theme {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 9px 10px;
+  border: var(--card-border); border-radius: 2px;
+  color: var(--text-secondary); font-size: 12px;
+  background: var(--card-bg);
+}
+.side-theme:hover { color: var(--text-primary); }
+.side-note { margin-top: 10px; font-size: 10px; letter-spacing: 1px; color: var(--text-tertiary); }
+
+.bottom-bar { display: none; }
+
+@media (max-width: 860px) {
+  .app-shell { display: block; max-width: none; }
+  .side-nav { display: none; }
+  .bottom-bar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 500;
+    background: var(--detail-controls-bg);
+    backdrop-filter: blur(8px);
+    border-top: var(--card-border);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .bb-item {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 0;
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+  }
+  .bb-item.active { color: var(--accent); }
+  .app { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .settings-fab { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ===== 首页简化：双按钮 + 今日优惠 teaser ===== */
+.welcome-cta { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 40px; flex-wrap: wrap; }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px;
+  border-radius: 2px;
+  border: 1px solid var(--text-primary);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px; font-weight: 600; letter-spacing: 2px;
+  transition: all 0.2s ease;
+}
+.btn-ghost:hover { background: var(--text-primary); color: var(--text-inverse); }
+
+.today-promo {
+  width: 100%; max-width: 520px;
+  margin-bottom: 26px;
+  padding: 20px 22px 18px;
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+.tp-head { margin-bottom: 14px; }
+.tp-list { display: flex; flex-direction: column; }
+.tp-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px dashed var(--card-border);
+  text-align: left;
+}
+.tp-item:last-child { border-bottom: none; }
+.tp-brand { font-size: 13.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+.tp-brand em {
+  font-style: normal; font-size: 10px; font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border); border-radius: 2px;
+  padding: 0 5px; line-height: 1.5;
+}
+.tp-deal { font-size: 12px; color: var(--accent); font-weight: 600; text-align: right; }
+.tp-empty { font-size: 12.5px; color: var(--text-tertiary); padding: 6px 0 2px; }
+.tp-more {
+  margin-top: 14px;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 1px;
+  color: var(--accent);
+}
+.tp-more:hover { text-decoration: underline; }
+
+/* ===== 优惠日历独立页 ===== */
+.promo-page { min-height: 100dvh; padding-bottom: 30px; }
+.promo-header { text-align: center; padding: 40px 20px 6px; }
+.promo-title { font-family: var(--font-serif); font-size: 30px; font-weight: 900; color: var(--text-primary); letter-spacing: 0.06em; margin-bottom: 10px; }
+.promo-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 22px; }
+.promo-day-filter { justify-content: center; flex-wrap: wrap; padding-bottom: 10px; }
+.pdf-count { margin-left: 5px; font-size: 10px; opacity: 0.65; }
+.promo-body { padding: 12px 16px 0; }
+.promo-day-title em { float: right; font-style: normal; font-size: 11px; font-weight: 500; color: var(--text-tertiary); }
+@media (min-width: 861px) { .promo-body { padding: 12px 22px 0; } }

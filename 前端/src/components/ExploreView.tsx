@@ -22,8 +22,7 @@ interface ShopEntry {
   dir: string;
 }
 
-export default function ExploreView({ onToggleView, onOpenShop, onViewList, initialGate, initialBuilding }: {
-  onToggleView: () => void;
+export default function ExploreView({ onOpenShop, onViewList, initialGate, initialBuilding }: {
   onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void;
   onViewList?: (gate: Gate) => void;
   initialGate?: Gate | null;
@@ -109,7 +108,6 @@ export default function ExploreView({ onToggleView, onOpenShop, onViewList, init
     <div className="explore-page">
       {/* 顶栏 */}
       <header className="explore-topbar">
-        <button className="btn-back" onClick={onToggleView}>← 返回列表</button>
         <h1 className="explore-title"><Compass size={16} style={{ verticalAlign: -3, marginRight: 6 }} />探索周边</h1>
         <span className="explore-count">{results.length} 家</span>
       </header>
