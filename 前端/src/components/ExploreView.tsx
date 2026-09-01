@@ -141,6 +141,36 @@ export default function ExploreView({ onToggleView, onOpenShop, onViewList, init
           role="img"
           aria-label="校园示意图"
         >
+          {/* 画框角标 */}
+          {[[10, 10], [geo.W - 10, 10], [10, geo.H - 10], [geo.W - 10, geo.H - 10]].map(([cx, cy], i) => (
+            <path key={i} className="schema-corner" d={`M ${cx - 5} ${cy} H ${cx + 5} M ${cx} ${cy - 5} V ${cy + 5}`} />
+          ))}
+
+          {/* 校区底色块 */}
+          <rect className="schema-zone" x={geo.project(39.9180, 119.507)[0]} y={geo.project(39.9180, 119.507)[1]} width={geo.project(39.9000, 119.5282)[0] - geo.project(39.9180, 119.507)[0]} height={geo.project(39.9000, 119.5282)[1] - geo.project(39.9180, 119.507)[1]} />
+          <rect className="schema-zone" x={geo.project(39.9130, 119.5282)[0]} y={geo.project(39.9130, 119.5282)[1]} width={geo.project(39.8995, 119.5425)[0] - geo.project(39.9130, 119.5282)[0]} height={geo.project(39.8995, 119.5425)[1] - geo.project(39.9130, 119.5282)[1]} />
+
+          {/* 燕鸣湖水域 */}
+          <g className="schema-water">
+            <ellipse cx={geo.project(39.90191, 119.53093)[0]} cy={geo.project(39.90191, 119.53093)[1]} rx={26} ry={11} transform={`rotate(-18 ${geo.project(39.90191, 119.53093)[0]} ${geo.project(39.90191, 119.53093)[1]})`} />
+            <text x={geo.project(39.90191, 119.53093)[0]} y={geo.project(39.90191, 119.53093)[1] + 3} textAnchor="middle">燕鸣湖</text>
+          </g>
+
+          {/* 指北针 */}
+          <g className="schema-compass" transform={`translate(${geo.W - 34}, 34)`}>
+            <circle r={13} />
+            <path d="M 0 -8 L 3.5 4 L 0 1.5 L -3.5 4 Z" />
+            <text y={-17} textAnchor="middle">N</text>
+          </g>
+
+          {/* 朱红印章 */}
+          <g className="schema-stamp" transform={`translate(46, ${geo.H - 44}) rotate(-8)`}>
+            <circle r={19} />
+            <circle r={15.5} />
+            <text y={-2} textAnchor="middle">燕大</text>
+            <text y={10} textAnchor="middle">手绘</text>
+          </g>
+
           {/* 背景路网（位置按真实坐标投影） */}
           <line className="schema-road" x1={geo.project(39.9037, 119.508)[0]} y1={geo.project(39.9037, 119.508)[1]} x2={geo.project(39.9037, 119.542)[0]} y2={geo.project(39.9037, 119.542)[1]} />
           <line className="schema-road" x1={geo.project(39.9135, 119.508)[0]} y1={geo.project(39.9135, 119.508)[1]} x2={geo.project(39.9135, 119.535)[0]} y2={geo.project(39.9135, 119.535)[1]} />

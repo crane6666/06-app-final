@@ -105,14 +105,9 @@ export default function App() {
 
 /* ========== WELCOME VIEW ========== */
 function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop }: { onStart: () => void; onSelectGate: (g: Gate) => void; viewMode: ViewMode; onToggleView: () => void; onOpenShop: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void }) {
-  const { gates: GATES, promotions: PROMOTIONS, promoDayOrder: PROMO_DAY_ORDER, source } = useAppData();
+  const { gates: GATES, promotions: PROMOTIONS, promoDayOrder: PROMO_DAY_ORDER } = useAppData();
   if (viewMode === 'map') return <ExploreView onToggleView={onToggleView} onOpenShop={onOpenShop} onViewList={onSelectGate} />;
 
-  const stats = [
-    { emoji: '🚪', value: GATES.length, label: '校门' },
-    { emoji: '🏪', value: grandTotalShops(GATES), label: '店铺' },
-    { emoji: '📋', value: 5, label: '分类' },
-  ];
 
   return (
     <div className="welcome-page">
@@ -126,23 +121,16 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
           <button className="mode-btn" onClick={onToggleView}><Compass size={14} style={{ verticalAlign: -2, marginRight: 6 }} />探索</button>
         </div>
 
-        {/* Hero */}
-        <motion.div className="welcome-hero" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}>
-          <div className="welcome-badge">燕山大学 · 生活指南</div>
-          <h1 className="welcome-title">
-            探索校园周边的<br /><span className="gradient-text">每一个角落</span>
-          </h1>
-          <p className="welcome-subtitle">7个校门 · {grandTotalShops(GATES)}家真实店铺推荐 · 从食堂档口到商圈美食{source === 'api' ? '' : '（离线数据）'}</p>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div className="welcome-stats" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4 }}>
-          {stats.map((s, i) => (
-            <div key={i} className="stat-card">
-              <span className="stat-value">{s.value}</span>
-              <span className="stat-label">{s.label}</span>
-            </div>
-          ))}
+        {/* Masthead · 画册扉页 */}
+        <motion.div className="masthead" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.4 }}>
+          <div className="masthead-kicker">燕山大学 · 校园生活指南</div>
+          <h1 className="masthead-title">七座校门，<br />两百<em>{grandTotalShops(GATES)}</em>家店。</h1>
+          <p className="masthead-sub">从食堂档口到商圈美食，<br />一份由同学们一步一步走出来的名单。</p>
+          <div className="masthead-stats">
+            <div className="ms-item"><span className="ms-num">07</span><span className="ms-label">校门</span></div>
+            <div className="ms-item"><span className="ms-num">{grandTotalShops(GATES)}<sup>家</sup></span><span className="ms-label">店铺</span></div>
+            <div className="ms-item"><span className="ms-num">{PROMOTIONS.length}<sup>条</sup></span><span className="ms-label">优惠</span></div>
+          </div>
         </motion.div>
 
         {/* Gate Chips */}

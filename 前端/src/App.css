@@ -6,159 +6,163 @@
 
 /* ===== CSS VARIABLES ===== */
 :root[data-theme="classic"] {
-  --bg-body: #fafafa;
-  --bg-app: #fafafa;
-  --text-primary: #171717;
-  --text-secondary: #6b6b6b;
-  --text-tertiary: #9c9c9c;
-  --text-inverse: #ffffff;
-  --accent: #4f46e5;
-  --card-bg: #ffffff;
-  --card-border: 1px solid #e7e7e7;
-  --card-shadow: none;
-  --card-shadow-hover: 0 1px 4px rgba(0,0,0,0.04);
-  --card-radius: 8px;
-  --btn-primary-bg: #4f46e5;
+  /* 纸面印刷 · 亮色：暖纸底 / 墨色文字 / 朱红点缀 */
+  --bg-body: #f5f1e8;
+  --bg-app: #f5f1e8;
+  --text-primary: #23211c;
+  --text-secondary: #6f6a5e;
+  --text-tertiary: #a49e8f;
+  --text-inverse: #f5f1e8;
+  --accent: #bc3f2c;
+  --card-bg: #fdfaf3;
+  --card-border: 1px solid #d9d2c1;
+  --card-shadow: 3px 3px 0 rgba(35,33,28,0.08);
+  --card-shadow-hover: 5px 5px 0 rgba(35,33,28,0.14);
+  --card-radius: 2px;
+  --btn-primary-bg: #bc3f2c;
   --btn-primary-shadow: none;
-  --gradient-text: #4f46e5;
-  --badge-bg: #171717;
-  --badge-color: #fff;
-  --modebar-bg: #ffffff;
-  --modebar-border: 1px solid #e7e7e7;
-  --modebar-shadow: none;
+  --gradient-text: #bc3f2c;
+  --badge-bg: #23211c;
+  --badge-color: #f5f1e8;
+  --modebar-bg: #fdfaf3;
+  --modebar-border: 1px solid #d9d2c1;
+  --modebar-shadow: 3px 3px 0 rgba(35,33,28,0.08);
   --modebtn-bg: transparent;
-  --modebtn-color: #6b6b6b;
+  --modebtn-color: #6f6a5e;
   --modebtn-border: none;
-  --modebtn-active-bg: #171717;
-  --modebtn-active-color: #ffffff;
-  --input-bg: #ffffff;
-  --input-border: 1px solid #e0e0e0;
-  --input-focus: #4f46e5;
-  --sectiontab-bg: #ffffff;
-  --sectiontab-border: 1px solid #e7e7e7;
-  --sectiontab-active-bg: #171717;
-  --sectiontab-active-color: #ffffff;
-  --dfbtn-bg: #ffffff;
-  --dfbtn-border: 1px solid #e0e0e0;
+  --modebtn-active-bg: #23211c;
+  --modebtn-active-color: #f5f1e8;
+  --input-bg: #fdfaf3;
+  --input-border: 1px solid #d9d2c1;
+  --input-focus: #bc3f2c;
+  --sectiontab-bg: #fdfaf3;
+  --sectiontab-border: 1px solid #d9d2c1;
+  --sectiontab-active-bg: #23211c;
+  --sectiontab-active-color: #f5f1e8;
+  --dfbtn-bg: #fdfaf3;
+  --dfbtn-border: 1px solid #d9d2c1;
   --dfbtn-active-shadow: none;
-  --building-border-left: 2px;
-  --detail-controls-bg: rgba(250,250,250,0.96);
-  --detail-controls-border: 1px solid #e7e7e7;
-  --hero-overlay: linear-gradient(to bottom, rgba(0,0,0,0.12), rgba(0,0,0,0.62));
-  --map-page-bg: #fafafa;
-  --map-topbar-bg: #ffffff;
-  --map-topbar-border: 1px solid #e7e7e7;
-  --map-detail-bg: #ffffff;
-  --map-detail-border: 1px solid #e7e7e7;
-  --mdp-card-bg: #fafafa;
-  --modal-overlay-bg: rgba(23,23,23,0.4);
-  --modal-bg: #ffffff;
-  --modal-shadow: 0 8px 32px rgba(0,0,0,0.12);
-  --modal-tag-bg: #f4f4f4;
-  --modal-card-bg: #fafafa;
-  --modal-recommend-bg: #fafafa;
-  --modal-recommend-border: 1px solid #e7e7e7;
-  --bottomsheet-bg: #ffffff;
-  --bottomsheet-border: 1px solid #e7e7e7;
-  --settings-panel-bg: #ffffff;
-  --settings-panel-shadow: -2px 0 24px rgba(0,0,0,0.08);
-  --settings-backdrop: rgba(23,23,23,0.3);
-  --settings-section-border: 1px solid #eeeeee;
-  --fab-bg: #171717;
-  --fab-color: #fff;
-  --fab-shadow: 0 1px 4px rgba(0,0,0,0.2);
-  --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.55) 100%);
-  --campus-tag-bg: #f4f4f4;
-  --campus-tag-color: #6b6b6b;
-  --building-tag-bg: #f4f4f4;
-  --building-tag-color: #5a5a5a;
-  --building-tag-more-bg: #ededed;
-  --building-tag-more-color: #8a8a8a;
-  --marker-core-border: 2px solid #ffffff;
-  --marker-core-shadow: 0 1px 6px rgba(0,0,0,0.3);
-  --marker-b-bg: #ffffff;
+  --building-border-left: 3px;
+  --detail-controls-bg: rgba(245,241,232,0.96);
+  --detail-controls-border: 1px solid #d9d2c1;
+  --hero-overlay: linear-gradient(to bottom, rgba(30,26,20,0.10), rgba(30,26,20,0.62));
+  --map-page-bg: #f5f1e8;
+  --map-topbar-bg: #fdfaf3;
+  --map-topbar-border: 1px solid #d9d2c1;
+  --map-detail-bg: #fdfaf3;
+  --map-detail-border: 1px solid #d9d2c1;
+  --mdp-card-bg: #f7f3e9;
+  --modal-overlay-bg: rgba(35,33,28,0.45);
+  --modal-bg: #fdfaf3;
+  --modal-shadow: 6px 6px 0 rgba(35,33,28,0.15);
+  --modal-tag-bg: #efe9db;
+  --modal-card-bg: #f7f3e9;
+  --modal-recommend-bg: #f7f3e9;
+  --modal-recommend-border: 1px solid #d9d2c1;
+  --bottomsheet-bg: #fdfaf3;
+  --bottomsheet-border: 1px solid #d9d2c1;
+  --settings-panel-bg: #fdfaf3;
+  --settings-panel-shadow: -4px 0 0 rgba(35,33,28,0.12);
+  --settings-backdrop: rgba(35,33,28,0.35);
+  --settings-section-border: 1px solid #e5dfcf;
+  --fab-bg: #bc3f2c;
+  --fab-color: #f5f1e8;
+  --fab-shadow: 3px 3px 0 rgba(35,33,28,0.25);
+  --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(30,26,20,0.55) 100%);
+  --campus-tag-bg: #efe9db;
+  --campus-tag-color: #6f6a5e;
+  --building-tag-bg: #efe9db;
+  --building-tag-color: #635e52;
+  --building-tag-more-bg: #e7e0cf;
+  --building-tag-more-color: #8a8474;
+  --marker-core-border: 2px solid #fdfaf3;
+  --marker-core-shadow: 0 1px 4px rgba(35,33,28,0.3);
+  --marker-b-bg: #fdfaf3;
   --marker-b-border: 2px solid var(--m-color, #cccccc);
-  --marker-b-shadow: 0 1px 4px rgba(0,0,0,0.15);
-  --scrollbar: #d6d6d6;
-  --chip-name-color: #171717;
+  --marker-b-shadow: 0 1px 3px rgba(35,33,28,0.2);
+  --scrollbar: #cfc8b6;
+  --chip-name-color: #23211c;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 }
 
 :root[data-theme="glass"] {
-  --bg-body: #0a0a0a;
-  --bg-app: #0a0a0a;
-  --text-primary: #ededed;
-  --text-secondary: #a3a3a3;
-  --text-tertiary: #6b6b6b;
-  --text-inverse: #0a0a0a;
-  --accent: #818cf8;
-  --card-bg: #141414;
-  --card-border: 1px solid #242424;
-  --card-shadow: none;
-  --card-shadow-hover: 0 1px 4px rgba(0,0,0,0.4);
-  --card-radius: 8px;
-  --btn-primary-bg: #6366f1;
+  /* 夜间印刷 · 暗色：墨蓝黑纸面 / 米白文字 / 朱红提亮 */
+  --bg-body: #171410;
+  --bg-app: #171410;
+  --text-primary: #efe9db;
+  --text-secondary: #a39d8c;
+  --text-tertiary: #6e695c;
+  --text-inverse: #171410;
+  --accent: #d95d43;
+  --card-bg: #201c16;
+  --card-border: 1px solid #383226;
+  --card-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+  --card-shadow-hover: 5px 5px 0 rgba(0,0,0,0.5);
+  --card-radius: 2px;
+  --btn-primary-bg: #d95d43;
   --btn-primary-shadow: none;
-  --gradient-text: #818cf8;
-  --badge-bg: #262626;
-  --badge-color: #ededed;
-  --modebar-bg: #141414;
-  --modebar-border: 1px solid #242424;
-  --modebar-shadow: none;
+  --gradient-text: #d95d43;
+  --badge-bg: #efe9db;
+  --badge-color: #171410;
+  --modebar-bg: #201c16;
+  --modebar-border: 1px solid #383226;
+  --modebar-shadow: 3px 3px 0 rgba(0,0,0,0.35);
   --modebtn-bg: transparent;
-  --modebtn-color: #8a8a8a;
+  --modebtn-color: #a39d8c;
   --modebtn-border: none;
-  --modebtn-active-bg: #262626;
-  --modebtn-active-color: #ededed;
-  --input-bg: #141414;
-  --input-border: 1px solid #2a2a2a;
-  --input-focus: #818cf8;
-  --sectiontab-bg: #141414;
-  --sectiontab-border: 1px solid #242424;
-  --sectiontab-active-bg: #262626;
-  --sectiontab-active-color: #ededed;
-  --dfbtn-bg: #141414;
-  --dfbtn-border: 1px solid #2a2a2a;
+  --modebtn-active-bg: #efe9db;
+  --modebtn-active-color: #171410;
+  --input-bg: #201c16;
+  --input-border: 1px solid #40392c;
+  --input-focus: #d95d43;
+  --sectiontab-bg: #201c16;
+  --sectiontab-border: 1px solid #383226;
+  --sectiontab-active-bg: #efe9db;
+  --sectiontab-active-color: #171410;
+  --dfbtn-bg: #201c16;
+  --dfbtn-border: 1px solid #40392c;
   --dfbtn-active-shadow: none;
-  --building-border-left: 2px;
-  --detail-controls-bg: rgba(10,10,10,0.96);
-  --detail-controls-border: 1px solid #242424;
-  --hero-overlay: linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.72));
-  --map-page-bg: #0a0a0a;
-  --map-topbar-bg: #141414;
-  --map-topbar-border: 1px solid #242424;
-  --map-detail-bg: #141414;
-  --map-detail-border: 1px solid #242424;
-  --mdp-card-bg: #1a1a1a;
+  --building-border-left: 3px;
+  --detail-controls-bg: rgba(23,20,16,0.96);
+  --detail-controls-border: 1px solid #383226;
+  --hero-overlay: linear-gradient(to bottom, rgba(15,12,8,0.2), rgba(15,12,8,0.72));
+  --map-page-bg: #171410;
+  --map-topbar-bg: #201c16;
+  --map-topbar-border: 1px solid #383226;
+  --map-detail-bg: #201c16;
+  --map-detail-border: 1px solid #383226;
+  --mdp-card-bg: #262118;
   --modal-overlay-bg: rgba(0,0,0,0.6);
-  --modal-bg: #141414;
-  --modal-shadow: 0 8px 32px rgba(0,0,0,0.5);
-  --modal-tag-bg: #1f1f1f;
-  --modal-card-bg: #171717;
-  --modal-recommend-bg: #171717;
-  --modal-recommend-border: 1px solid #2a2a2a;
-  --bottomsheet-bg: #141414;
-  --bottomsheet-border: 1px solid #242424;
-  --settings-panel-bg: #111111;
-  --settings-panel-shadow: -2px 0 32px rgba(0,0,0,0.5);
-  --settings-backdrop: rgba(0,0,0,0.5);
-  --settings-section-border: 1px solid #222222;
-  --fab-bg: #262626;
-  --fab-color: #ededed;
-  --fab-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.6) 100%);
-  --campus-tag-bg: #1c1c1c;
-  --campus-tag-color: #a3a3a3;
-  --building-tag-bg: #1c1c1c;
-  --building-tag-color: #a3a3a3;
-  --building-tag-more-bg: #191919;
-  --building-tag-more-color: #6b6b6b;
-  --marker-core-border: 2px solid #0a0a0a;
-  --marker-core-shadow: 0 1px 6px rgba(0,0,0,0.5);
-  --marker-b-bg: #1a1a1a;
+  --modal-bg: #201c16;
+  --modal-shadow: 6px 6px 0 rgba(0,0,0,0.45);
+  --modal-tag-bg: #2b261d;
+  --modal-card-bg: #262118;
+  --modal-recommend-bg: #262118;
+  --modal-recommend-border: 1px solid #40392c;
+  --bottomsheet-bg: #201c16;
+  --bottomsheet-border: 1px solid #383226;
+  --settings-panel-bg: #1d1913;
+  --settings-panel-shadow: -4px 0 0 rgba(0,0,0,0.4);
+  --settings-backdrop: rgba(0,0,0,0.55);
+  --settings-section-border: 1px solid #332d21;
+  --fab-bg: #d95d43;
+  --fab-color: #f5f1e8;
+  --fab-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+  --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(15,12,8,0.6) 100%);
+  --campus-tag-bg: #2b261d;
+  --campus-tag-color: #a39d8c;
+  --building-tag-bg: #2b261d;
+  --building-tag-color: #a39d8c;
+  --building-tag-more-bg: #262016;
+  --building-tag-more-color: #6e695c;
+  --marker-core-border: 2px solid #171410;
+  --marker-core-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  --marker-b-bg: #262118;
   --marker-b-border: 2px solid var(--m-color, #333333);
-  --marker-b-shadow: 0 1px 4px rgba(0,0,0,0.4);
-  --scrollbar: #333333;
-  --chip-name-color: #ededed;
+  --marker-b-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --scrollbar: #443c2e;
+  --chip-name-color: #efe9db;
+  --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
 }
 
 /* ===== RESET & GLOBAL ===== */
@@ -1763,3 +1767,87 @@ img { max-width: 100%; height: auto; }
 /* 结果 */
 .explore-results { padding: 16px 16px 0; }
 .explore-more-hint { font-size: 12px; color: var(--text-tertiary); text-align: center; margin-bottom: 12px; }
+
+/* ===== 艺术方向：纸上指南（印刷质感装饰层） ===== */
+
+/* 标题一律衬线（画册感） */
+.welcome-title, .gates-title, .detail-hero-title, .explore-title,
+.section-title, .promo-day-title, .modal-hero h2, .db-info h3,
+.mdp-hero h3, .settings-header h3, .map-title, .detail-section-label h3 {
+  font-family: var(--font-serif);
+  letter-spacing: 0.02em;
+}
+
+/* 章节小标（kicker）：两侧短横线 */
+.section-title { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.section-title::before, .section-title::after {
+  content: ''; width: 28px; height: 1px; background: var(--text-tertiary);
+}
+
+/* 首页报头（masthead） */
+.masthead { text-align: center; padding-top: 44px; margin-bottom: 32px; }
+.masthead-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: 4px; color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+.masthead-kicker::before, .masthead-kicker::after { content: ''; width: 36px; height: 1px; background: var(--text-tertiary); }
+.masthead-title {
+  font-family: var(--font-serif);
+  font-size: 46px; font-weight: 900; line-height: 1.15;
+  color: var(--text-primary); letter-spacing: 0.06em;
+  margin-bottom: 18px;
+}
+.masthead-title em { font-style: normal; color: var(--accent); }
+.masthead-sub {
+  font-family: var(--font-serif);
+  font-size: 15px; color: var(--text-secondary); line-height: 2; margin-bottom: 26px;
+}
+.masthead-stats {
+  display: flex; justify-content: center; align-items: baseline; gap: 0;
+  border-top: 1px solid var(--text-tertiary); border-bottom: 1px solid var(--text-tertiary);
+  max-width: 460px; margin: 0 auto 30px; padding: 12px 0;
+}
+.masthead-stats .ms-item { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.masthead-stats .ms-item + .ms-item { border-left: 1px solid var(--card-border); }
+.masthead-stats .ms-num { font-family: var(--font-serif); font-size: 22px; font-weight: 900; color: var(--text-primary); }
+.masthead-stats .ms-num sup { font-size: 11px; color: var(--accent); margin-left: 2px; }
+.masthead-stats .ms-label { font-size: 11px; letter-spacing: 2px; color: var(--text-tertiary); }
+
+/* 校门索引 chips：印刷目录风 */
+.gate-chip { border-radius: 2px; font-weight: 500; }
+.gate-chip .chip-num { border-radius: 50%; font-family: var(--font-serif); }
+.gate-chip:hover { transform: none; box-shadow: var(--card-shadow-hover); }
+
+/* CTA 按钮：印章式方角 */
+.btn-primary { border-radius: 2px; letter-spacing: 4px; padding: 14px 42px 14px 46px; }
+
+/* 弹窗关闭按钮 / 设置 FAB */
+.fab-ring { border-radius: 50%; }
+
+/* 页脚：画册版权页 */
+.page-footer { font-family: var(--font-serif); letter-spacing: 2px; }
+.page-footer::before { content: '❦'; display: block; margin-bottom: 8px; color: var(--accent); font-size: 14px; }
+
+/* 示意图：画框 + 角标 */
+.schema-frame { position: relative; }
+.schema-map { border-radius: 0; box-shadow: 4px 4px 0 rgba(35,33,28,0.10); }
+
+/* 薅羊毛日历卡片：报纸栏目感 */
+.promo-day-card { position: relative; }
+.promo-day-title::before { content: attr(data-day); }
+
+/* 示意图插画元素 */
+.schema-road { stroke-dasharray: 7 5; }
+.schema-corner { stroke: var(--text-tertiary); stroke-width: 1; fill: none; opacity: 0.7; }
+.schema-zone { fill: var(--text-primary); fill-opacity: 0.03; stroke: var(--card-border); stroke-width: 1; rx: 4; }
+.schema-water ellipse { fill: #9db8c4; fill-opacity: 0.4; stroke: #7ea3b3; stroke-width: 1; stroke-opacity: 0.5; }
+.schema-water text { fill: #5c8399; font-size: 10px; font-family: var(--font-serif); font-style: italic; }
+.schema-compass circle { fill: none; stroke: var(--text-secondary); stroke-width: 1; }
+.schema-compass path { fill: var(--accent); }
+.schema-compass text { fill: var(--text-secondary); font-size: 9px; font-weight: 700; }
+.schema-stamp circle { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.85; }
+.schema-stamp circle:last-child { stroke-width: 1; }
+.schema-stamp text { fill: var(--accent); font-size: 10px; font-weight: 900; font-family: var(--font-serif); letter-spacing: 2px; opacity: 0.9; }
+.schema-gate circle { stroke: var(--card-bg); stroke-width: 2.5; }
+.schema-gate.selected circle { stroke: var(--text-primary); stroke-width: 3; }

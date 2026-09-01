@@ -75,8 +75,8 @@ export default function SettingsPanel() {
                       <div className="tp-card" />
                       <div className="tp-card-sm" />
                     </div>
-                    <span className="theme-name">经典明亮</span>
-                    <span className="theme-desc">简洁清新，适合白天</span>
+                    <span className="theme-name">纸面 · 白昼</span>
+                    <span className="theme-desc">暖纸底色，印刷质感</span>
                     {theme === 'classic' && <span className="theme-check">✓</span>}
                   </button>
 
@@ -89,8 +89,8 @@ export default function SettingsPanel() {
                       <div className="tp-card" />
                       <div className="tp-card-sm" />
                     </div>
-                    <span className="theme-name">夜间模式</span>
-                    <span className="theme-desc">深色工具界面</span>
+                    <span className="theme-name">夜印 · 掌灯</span>
+                    <span className="theme-desc">墨夜纸面，朱红提灯</span>
                     {theme === 'glass' && <span className="theme-check">✓</span>}
                   </button>
                 </div>
