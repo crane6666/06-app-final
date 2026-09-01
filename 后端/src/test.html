@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <h2>注册测试</h2>
+  <input id="email" placeholder="邮箱" value="test@test.com"><br><br>
+  <input id="password" placeholder="密码" value="123456"><br><br>
+  <input id="name" placeholder="昵称" value="测试用户"><br><br>
+  <button onclick="register()">注册</button>
+  <pre id="result"></pre>
+
+  <script>
+    async function register() {
+      const res = await fetch('http://localhost:3000/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          name: document.getElementById('name').value
+        })
+      });
+      const data = await res.json();
+      document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    }
+  </script>
+</body>
+</html>

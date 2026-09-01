@@ -1,0 +1,29 @@
+# 依赖
+node_modules/
+
+# 构建产物
+前端/dist/
+后端/dist/
+
+# 环境变量（含密钥）
+.env
+.env.local
+.env.*.local
+
+# 数据库文件（本地开发数据）
+后端/prisma/dev.db
+后端/prisma/dev.db-journal
+
+# 用户上传文件
+后端/uploads/
+
+# 部署工具
+.vercel/
+
+# 日志
+*.log
+logs/
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db

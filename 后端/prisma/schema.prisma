@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  avatar    String?
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+  
+  comments  Comment[]
+  favorites Favorite[]
+  checkIns  CheckIn[]
+  
+  @@map("users")
+}
+
+model Category {
+  id     String @id @default(uuid())
+  name   String @unique
+  icon   String?
+  color  String?
+  sort   Int    @default(0)
+  
+  pois   POI[]
+  
+  @@map("categories")
+}
+
+model POI {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  address     String?
+  latitude    Float
+  longitude   Float
+  images      String?
+  avgRating   Float    @default(0)
+  reviewCount Int      @default(0)
+  price       String?
+  phone       String?
+  openTime    String?
+  tags        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  
+  comments    Comment[]
+  favorites   Favorite[]
+  checkIns    CheckIn[]
+  routeStops  RouteStop[]
+  
+  @@map("pois")
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  rating    Int?
+  images    String?
+  likes     Int      @default(0)
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  poiId     String
+  poi       POI      @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  
+  @@map("comments")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  poiId     String
+  poi       POI      @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, poiId])
+  @@map("favorites")
+}
+
+model CheckIn {
+  id        String   @id @default(uuid())
+  note      String?
+  images    String?
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  poiId     String
+  poi       POI      @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  
+  @@map("check_ins")
+}
+
+model Route {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  coverImage  String?
+  duration    String?
+  distance    String?
+  tags        String?
+  likes       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  
+  stops       RouteStop[]
+  
+  @@map("routes")
+}
+
+model RouteStop {
+  id    Int    @id @default(autoincrement())
+  order Int    @default(0)
+  
+  routeId String
+  route   Route  @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  
+  poiId   String
+  poi     POI    @relation(fields: [poiId], references: [id], onDelete: Cascade)
+  
+  @@map("route_stops")
+}
