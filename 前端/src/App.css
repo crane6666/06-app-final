@@ -1,3 +1,9 @@
+@font-face {
+  font-family: 'ZhengGeDianHei';
+  src: url('/fonts/ZhengGeDianHei-16.ttf') format('truetype');
+  font-display: swap;
+}
+
 /* ============================================
    燕山大学生活指南 · 双主题变量系统
    classic = 极简工具 · 亮色  |  glass = 极简工具 · 暗色
@@ -15,56 +21,56 @@
   --text-inverse: #f5f1e8;
   --accent: #c2401c;
   --card-bg: #fdfaf3;
-  --card-border: 1px solid #d9d2c1;
-  --card-shadow: 3px 3px 0 rgba(35,33,28,0.08);
-  --card-shadow-hover: 5px 5px 0 rgba(35,33,28,0.14);
-  --card-radius: 2px;
+  --card-border: 2px solid #23211c;
+  --card-shadow: 3px 3px 0 rgba(35,33,28,0.85);
+  --card-shadow-hover: 6px 6px 0 rgba(35,33,28,0.9);
+  --card-radius: 0px;
   --btn-primary-bg: #c2401c;
   --btn-primary-shadow: none;
   --gradient-text: #c2401c;
   --badge-bg: #23211c;
   --badge-color: #f5f1e8;
   --modebar-bg: #fdfaf3;
-  --modebar-border: 1px solid #d9d2c1;
-  --modebar-shadow: 3px 3px 0 rgba(35,33,28,0.08);
+  --modebar-border: 2px solid #23211c;
+  --modebar-shadow: 3px 3px 0 rgba(35,33,28,0.85);
   --modebtn-bg: transparent;
   --modebtn-color: #6f6a5e;
   --modebtn-border: none;
   --modebtn-active-bg: #23211c;
   --modebtn-active-color: #f5f1e8;
   --input-bg: #fdfaf3;
-  --input-border: 1px solid #d9d2c1;
+  --input-border: 2px solid #23211c;
   --input-focus: #bc3f2c;
   --sectiontab-bg: #fdfaf3;
-  --sectiontab-border: 1px solid #d9d2c1;
+  --sectiontab-border: 2px solid #23211c;
   --sectiontab-active-bg: #23211c;
   --sectiontab-active-color: #f5f1e8;
   --dfbtn-bg: #fdfaf3;
-  --dfbtn-border: 1px solid #d9d2c1;
+  --dfbtn-border: 2px solid #23211c;
   --dfbtn-active-shadow: none;
   --building-border-left: 3px;
   --detail-controls-bg: rgba(245,241,232,0.96);
-  --detail-controls-border: 1px solid #d9d2c1;
+  --detail-controls-border: 2px solid #23211c;
   --hero-overlay: linear-gradient(to bottom, rgba(30,26,20,0.10), rgba(30,26,20,0.62));
   --map-page-bg: #f5f1e8;
   --map-topbar-bg: #fdfaf3;
-  --map-topbar-border: 1px solid #d9d2c1;
+  --map-topbar-border: 2px solid #23211c;
   --map-detail-bg: #fdfaf3;
-  --map-detail-border: 1px solid #d9d2c1;
+  --map-detail-border: 2px solid #23211c;
   --mdp-card-bg: #f7f3e9;
   --modal-overlay-bg: rgba(35,33,28,0.45);
   --modal-bg: #fdfaf3;
-  --modal-shadow: 6px 6px 0 rgba(35,33,28,0.15);
+  --modal-shadow: 8px 8px 0 rgba(35,33,28,0.85);
   --modal-tag-bg: #efe9db;
   --modal-card-bg: #f7f3e9;
   --modal-recommend-bg: #f7f3e9;
-  --modal-recommend-border: 1px solid #d9d2c1;
+  --modal-recommend-border: 2px solid #d9d2c1;
   --bottomsheet-bg: #fdfaf3;
-  --bottomsheet-border: 1px solid #d9d2c1;
+  --bottomsheet-border: 2px solid #23211c;
   --settings-panel-bg: #fdfaf3;
   --settings-panel-shadow: -4px 0 0 rgba(35,33,28,0.12);
   --settings-backdrop: rgba(35,33,28,0.35);
-  --settings-section-border: 1px solid #e5dfcf;
+  --settings-section-border: 2px solid #e5dfcf;
   --fab-bg: #c2401c;
   --fab-color: #f5f1e8;
   --fab-shadow: 3px 3px 0 rgba(35,33,28,0.25);
@@ -83,6 +89,7 @@
   --scrollbar: #cfc8b6;
   --chip-name-color: #23211c;
   --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-display: 'ZhengGeDianHei', 'Noto Serif SC', 'SimHei', sans-serif;
 }
 
 :root[data-theme="glass"] {
@@ -95,10 +102,10 @@
   --text-inverse: #171410;
   --accent: #e06a4a;
   --card-bg: #201c16;
-  --card-border: 1px solid #383226;
+  --card-border: 2px solid #4d4536;
   --card-shadow: 3px 3px 0 rgba(0,0,0,0.35);
   --card-shadow-hover: 5px 5px 0 rgba(0,0,0,0.5);
-  --card-radius: 2px;
+  --card-radius: 0px;
   --btn-primary-bg: #e06a4a;
   --btn-primary-shadow: none;
   --gradient-text: #e06a4a;
@@ -163,6 +170,7 @@
   --scrollbar: #443c2e;
   --chip-name-color: #efe9db;
   --font-serif: 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  --font-display: 'ZhengGeDianHei', 'Noto Serif SC', 'SimHei', sans-serif;
 }
 
 /* ===== RESET & GLOBAL ===== */
@@ -1549,7 +1557,7 @@ img { max-width: 100%; height: auto; }
     --card-shadow: 0 1px 6px rgba(0,0,0,0.06);
     --card-shadow-hover: 0 4px 16px rgba(0,0,0,0.08);
     --btn-primary-shadow: 0 4px 16px rgba(0,0,0,0.18);
-    --modebar-shadow: none;
+    --modebar-shadow: 3px 3px 0 rgba(35,33,28,0.85);
     --modal-shadow: 0 -6px 24px rgba(0,0,0,0.16);
     --settings-panel-shadow: -2px 0 16px rgba(0,0,0,0.1);
     --fab-shadow: 0 2px 8px rgba(0,0,0,0.14);
@@ -2082,3 +2090,89 @@ body::before {
 }
 
 /* ===== 主题微调：更亮的纸面 / 更鲜的朱红 ===== */
+
+/* ===== 便签风覆盖层（参考 设计/便签风/小组件） =====
+   方块直角 + 2px 墨边 + 硬偏移阴影 + 缺角 + 点黑体标题 */
+
+/* 标题与标签：点黑体 */
+.masthead-title, .gates-title, .promo-title, .explore-title, .detail-hero-title,
+.modal-hero h2, .section-title, .masthead-kicker, .promo-day-title,
+.brand-name, .db-info h3, .gate-card-header h2, .mdp-hero h3, .map-title,
+.detail-section-label h3, .settings-header h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.masthead-kicker { letter-spacing: 4px; }
+.masthead-stats .ms-num { font-family: var(--font-display); }
+
+/* 门卡与弹窗：右上/左下缺角（clip-path 会裁掉圆角与部分边框，属预期造型） */
+.gate-card, .modal-content {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  border-radius: 0 !important;
+}
+.gate-card-img { border-bottom: 2px solid var(--text-primary); }
+.gate-card:hover { transform: translate(-2px, -2px); box-shadow: var(--card-shadow-hover); }
+.gate-card:active { transform: translate(1px, 1px); }
+
+/* 主按钮：墨边 + 硬阴影 + 按压位移 */
+.btn-primary {
+  border: 2px solid var(--text-primary);
+  box-shadow: 4px 4px 0 var(--text-primary);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+}
+.btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--text-primary); filter: none; }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--text-primary); }
+.btn-ghost { border-radius: 0; box-shadow: 3px 3px 0 var(--card-border); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.btn-ghost:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--card-border); background: transparent; color: var(--text-primary); }
+.btn-back { border-radius: 0; background: var(--card-bg); }
+
+/* 输入框：方块 + 硬阴影，聚焦换朱红 */
+.detail-search input, .comment-composer textarea, .auth-form input {
+  border-radius: 0;
+  box-shadow: 3px 3px 0 rgba(35,33,28,0.18);
+}
+.detail-search input:focus, .comment-composer textarea:focus, .auth-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 4px 4px 0 var(--accent);
+}
+:root[data-theme="glass"] .detail-search input,
+:root[data-theme="glass"] .comment-composer textarea,
+:root[data-theme="glass"] .auth-form input { box-shadow: 3px 3px 0 rgba(0,0,0,0.45); }
+:root[data-theme="glass"] .detail-search input:focus { box-shadow: 4px 4px 0 var(--accent); }
+
+/* 筛选 chips / 模式切换 / 侧边栏：方块化 */
+.df-btn, .mode-btn, .detail-section-tab, .side-item, .auth-tabs button,
+.comment-submit, .auth-submit, .eis-btn, .tp-more, .mdp-view-list {
+  border-radius: 0;
+}
+.df-btn { box-shadow: 2px 2px 0 rgba(35,33,28,0.35); }
+:root[data-theme="glass"] .df-btn { box-shadow: 2px 2px 0 rgba(0,0,0,0.45); }
+.df-btn.active { box-shadow: none; transform: translate(2px, 2px); }
+.side-item.active { box-shadow: 3px 3px 0 var(--accent); }
+.side-item { border: 2px solid transparent; }
+.side-item:hover { border-color: var(--card-border); }
+
+/* 优惠日卡：标题栏下加墨色分隔 */
+.promo-day-title { border-bottom: 2px solid var(--text-primary); }
+
+/* 弹窗：底层垫纸效果（clip 后 box-shadow 会被裁掉，用外层 filter 补） */
+.modal-overlay { backdrop-filter: none; }
+@media (min-width: 640px) {
+  .modal-content { filter: drop-shadow(8px 8px 0 rgba(35,33,28,0.5)); }
+}
+:root[data-theme="glass"] .modal-content { filter: drop-shadow(8px 8px 0 rgba(0,0,0,0.6)); }
+
+/* 地图弹层/示意图保持方块 */
+.schema-map { box-shadow: 5px 5px 0 rgba(35,33,28,0.5); }
+.leaflet-popup-content-wrapper { border-radius: 0 !important; }
+
+/* 昼夜开关退役后的占位清理 */
+.side-theme-row, .theme-row { border-radius: 0; }

@@ -1,7 +1,5 @@
 import { House, Compass, DoorOpen, TicketPercent } from 'lucide-react';
 import { NAV_ITEMS, type Page } from '../nav';
-import { useTheme } from '../hooks/useTheme';
-import ThemeSwitch from './ThemeSwitch';
 
 const ICONS = { home: House, gates: DoorOpen, explore: Compass, promotions: TicketPercent } as const;
 
@@ -9,7 +7,6 @@ const ICONS = { home: House, gates: DoorOpen, explore: Compass, promotions: Tick
  * 全局导航：桌面端左侧竖排边栏（印刷目录风），移动端（≤860px）自动变为底部标签栏。
  */
 export default function Sidebar({ page, onNavigate }: { page: Page; onNavigate: (p: Page) => void }) {
-  const { isGlass } = useTheme();
 
   return (
     <>
@@ -39,10 +36,6 @@ export default function Sidebar({ page, onNavigate }: { page: Page; onNavigate: 
         </nav>
 
         <div className="side-foot">
-          <div className="side-theme-row">
-            <span className="st-label">{isGlass ? '夜印' : '纸面'}</span>
-            <ThemeSwitch />
-          </div>
           <p className="side-note">实地走访 · 持续更新</p>
         </div>
       </aside>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
-import ThemeSwitch from './ThemeSwitch';
 import { login as apiLogin, register as apiRegister } from '../api';
 
 export default function SettingsPanel() {
@@ -60,15 +59,6 @@ export default function SettingsPanel() {
             <div className="settings-body">
               {/* Account */}
               <AccountSection />
-
-              {/* Theme Toggle */}
-              <div className="settings-section">
-                <label className="settings-label">主题风格</label>
-                <div className="theme-row">
-                  <span className="theme-row-label">纸面 · 白昼 / 夜印 · 掌灯</span>
-                  <ThemeSwitch />
-                </div>
-              </div>
 
               {/* About */}
               <div className="settings-section">
