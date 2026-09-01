@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 const emailSchema = z.string().email('邮箱格式不正确');
 const passwordSchema = z.string().min(6, '密码至少6位').max(50, '密码太长');
-const uuidSchema = z.string().uuid('ID格式不正确');
+// 数据库使用可读的自定义 ID（如 g1-lib-f1-店名），不强制 UUID 格式
+const idSchema = z.string().min(1, 'ID不能为空');
 
 export const registerSchema = z.object({
   email: emailSchema,
@@ -26,24 +27,24 @@ export const createPOISchema = z.object({
   phone: z.string().max(20, '电话太长').optional().nullable(),
   openTime: z.string().max(100, '营业时间太长').optional().nullable(),
   tags: z.string().max(200, '标签太长').optional().nullable(),
-  categoryId: uuidSchema,
+  categoryId: idSchema,
   isActive: z.coerce.boolean().optional(),
 });
 
 export const updatePOISchema = createPOISchema.partial();
 
 export const createCommentSchema = z.object({
-  poiId: uuidSchema,
+  poiId: idSchema,
   content: z.string().min(1, '评论内容不能为空').max(1000, '评论内容太长'),
   rating: z.coerce.number().int().min(1, '评分最低1分').max(5, '评分最高5分').optional().nullable(),
 });
 
 export const favoriteSchema = z.object({
-  poiId: uuidSchema,
+  poiId: idSchema,
 });
 
 export const checkInSchema = z.object({
-  poiId: uuidSchema,
+  poiId: idSchema,
   note: z.string().max(500, '备注太长').optional().nullable(),
   images: z.string().max(1000, '图片路径太长').optional().nullable(),
 });
@@ -57,7 +58,7 @@ export const nearbySchema = z.object({
 export const paginationSchema = z.object({
   page: z.coerce.number().int().min(1).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),
-  categoryId: uuidSchema.optional(),
+  categoryId: idSchema.optional(),
   keyword: z.string().max(100).optional(),
   lat: z.coerce.number().optional(),
   lng: z.coerce.number().optional(),

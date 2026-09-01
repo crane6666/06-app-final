@@ -18,7 +18,7 @@ export default function SettingsPanel() {
         whileTap={{ scale: 0.92 }}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.5, type: 'spring', stiffness: 260, damping: 20 }}
+        transition={{ delay: 0.2, duration: 0.25 }}
         aria-label="设置"
       >
         <motion.span
@@ -26,7 +26,7 @@ export default function SettingsPanel() {
           transition={{ duration: 0.3 }}
           style={{ display: 'inline-block', fontSize: 20 }}
         >
-          {open ? '✕' : '⚙️'}
+          {open ? '✕' : '⚙'}
         </motion.span>
       </motion.button>
 
@@ -54,7 +54,7 @@ export default function SettingsPanel() {
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
           >
             <div className="settings-header">
-              <h3>⚙️ 设置</h3>
+              <h3>设置</h3>
               <p>个性化你的体验</p>
             </div>
 
@@ -64,7 +64,7 @@ export default function SettingsPanel() {
 
               {/* Theme Toggle */}
               <div className="settings-section">
-                <label className="settings-label">🎨 主题风格</label>
+                <label className="settings-label">主题风格</label>
                 <div className="theme-options">
                   <button
                     className={`theme-card ${theme === 'classic' ? 'active' : ''}`}
@@ -75,7 +75,7 @@ export default function SettingsPanel() {
                       <div className="tp-card" />
                       <div className="tp-card-sm" />
                     </div>
-                    <span className="theme-name">☀️ 经典明亮</span>
+                    <span className="theme-name">经典明亮</span>
                     <span className="theme-desc">简洁清新，适合白天</span>
                     {theme === 'classic' && <span className="theme-check">✓</span>}
                   </button>
@@ -89,15 +89,15 @@ export default function SettingsPanel() {
                       <div className="tp-card" />
                       <div className="tp-card-sm" />
                     </div>
-                    <span className="theme-name">🌙 液态玻璃</span>
-                    <span className="theme-desc">深邃沉浸，暗色模式</span>
+                    <span className="theme-name">夜间模式</span>
+                    <span className="theme-desc">深色工具界面</span>
                     {theme === 'glass' && <span className="theme-check">✓</span>}
                   </button>
                 </div>
 
                 {/* Quick Toggle Switch */}
                 <div className="theme-quick-toggle" onClick={() => setTheme(isGlass ? 'classic' : 'glass')}>
-                  <span>{isGlass ? '🌙' : '☀️'}</span>
+                  <span>{isGlass ? '◐' : '◑️'}</span>
                   <span className="tqt-label">{isGlass ? '暗色模式' : '明亮模式'}</span>
                   <div className={`tqt-switch ${isGlass ? 'on' : ''}`}>
                     <div className="tqt-knob" />
@@ -107,9 +107,9 @@ export default function SettingsPanel() {
 
               {/* About */}
               <div className="settings-section">
-                <label className="settings-label">📱 关于</label>
+                <label className="settings-label">关于</label>
                 <div className="settings-about">
-                  <p>🎓 燕山大学生活指南</p>
+                  <p>燕山大学生活指南</p>
                   <p>7个校门 · 200+真实店铺</p>
                   <p style={{ opacity: 0.5, fontSize: 12, marginTop: 8 }}>全栈版 · 数据实时同步</p>
                 </div>
@@ -149,7 +149,7 @@ function AccountSection() {
 
   return (
     <div className="settings-section">
-      <label className="settings-label">👤 账号</label>
+      <label className="settings-label">账号</label>
       {user ? (
         <div className="settings-about">
           <p>你好，{user.name || user.email}</p>

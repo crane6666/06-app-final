@@ -25,7 +25,6 @@ export default defineConfig({
             if (id.includes('react') || id.includes('scheduler') || id.includes('react-dom')) return 'react-vendor';
             if (id.includes('framer-motion')) return 'motion-vendor';
             if (id.includes('leaflet')) return 'leaflet-vendor';
-            if (id.includes('embla-carousel')) return 'carousel-vendor';
             return 'vendor';
           }
         },

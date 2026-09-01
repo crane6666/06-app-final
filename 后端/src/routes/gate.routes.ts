@@ -38,7 +38,10 @@ router.get(
       orderBy: { sort: 'asc' },
       include: gateInclude,
     });
-    res.json(success({ gates }));
+    // spots 关系会带回所有 gateId 匹配的 POI（含建筑内店铺），只保留无楼层归属的散点
+    res.json(success({
+      gates: gates.map((g) => ({ ...g, spots: g.spots.filter((s) => !s.floorId) })),
+    }));
   })
 );
 
@@ -51,7 +54,7 @@ router.get(
       include: gateInclude,
     });
     if (!gate) throw new AppError('校门不存在', 404, 'NOT_FOUND');
-    res.json(success({ gate }));
+    res.json(success({ gate: { ...gate, spots: gate.spots.filter((s) => !s.floorId) } }));
   })
 );
 

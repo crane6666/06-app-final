@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { AnimatePresence, MotionConfig, motion, useAnimation, type PanInfo } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Search, List, Map as MapIcon } from 'lucide-react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
-  CATEGORIES, getCategoryColor, getCategoryName, getTotalShopCount, CAT_EMOJI,
+  CATEGORIES, getCategoryColor, getCategoryName, getTotalShopCount,
 } from './data';
 import type { Gate, Shop, Building, Floor } from './data';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -26,36 +27,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 const DefaultIcon = L.icon({ iconUrl: markerIcon, shadowUrl: markerShadow, iconSize: [25, 41], iconAnchor: [12, 41] });
 L.Marker.prototype.options.icon = DefaultIcon;
 
-const GATE_COLORS = ['#0071e3', '#ff6b35', '#4ecdc4', '#a855f7', '#f59e0b', '#e74c3c', '#2ecc71'];
-
-/* ===== WGS84 → GCJ-02 坐标转换（data.ts 存 WGS84，高德底图需要 GCJ-02 对齐） ===== */
-const _PI = 3.14159265358979324, _A = 6378245.0, _EE = 0.00669342162296594323;
-function _tLat(x: number, y: number) {
-  let ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
-  ret += (20.0 * Math.sin(6.0 * x * _PI) + 20.0 * Math.sin(2.0 * x * _PI)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(y * _PI) + 40.0 * Math.sin(y / 3.0 * _PI)) * 2.0 / 3.0;
-  ret += (160.0 * Math.sin(y / 12.0 * _PI) + 320 * Math.sin(y * _PI / 30.0)) * 2.0 / 3.0;
-  return ret;
-}
-function _tLng(x: number, y: number) {
-  let ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
-  ret += (20.0 * Math.sin(6.0 * x * _PI) + 20.0 * Math.sin(2.0 * x * _PI)) * 2.0 / 3.0;
-  ret += (20.0 * Math.sin(x * _PI) + 40.0 * Math.sin(x / 3.0 * _PI)) * 2.0 / 3.0;
-  ret += (150.0 * Math.sin(x / 12.0 * _PI) + 300.0 * Math.sin(x / 30.0 * _PI)) * 2.0 / 3.0;
-  return ret;
-}
-function toGCJ(lat: number, lng: number): [number, number] {
-  if (lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271) return [lat, lng];
-  let dLat = _tLat(lng - 105.0, lat - 35.0);
-  let dLng = _tLng(lng - 105.0, lat - 35.0);
-  const radLat = lat / 180.0 * _PI;
-  let magic = Math.sin(radLat);
-  magic = 1 - _EE * magic * magic;
-  const sqrtMagic = Math.sqrt(magic);
-  dLat = (dLat * 180.0) / ((_A * (1 - _EE)) / (magic * sqrtMagic) * _PI);
-  dLng = (dLng * 180.0) / (_A / sqrtMagic * Math.cos(radLat) * _PI);
-  return [lat + dLat, lng + dLng];
-}
+const GATE_COLORS = ['#4f46e5', '#e11d48', '#0d9488', '#7c3aed', '#d97706', '#dc2626', '#16a34a'];
 
 /* ===== TYPES ===== */
 type Page = 'welcome' | 'gates' | 'gateDetail';
@@ -170,13 +142,13 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
       <div className="welcome-content">
         {/* Mode Switcher */}
         <div className="mode-bar">
-          <button className="mode-btn active">🗂️ 列表</button>
-          <button className="mode-btn" onClick={onToggleView}>🗺️ 地图</button>
+          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
+          <button className="mode-btn" onClick={onToggleView}><MapIcon size={14} style={{ verticalAlign: -2, marginRight: 6 }} />地图</button>
         </div>
 
         {/* Hero */}
         <motion.div className="welcome-hero" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }}>
-          <div className="welcome-badge"><span>🎓</span> 燕山大学 · 生活指南</div>
+          <div className="welcome-badge">燕山大学 · 生活指南</div>
           <h1 className="welcome-title">
             探索校园周边的<br /><span className="gradient-text">每一个角落</span>
           </h1>
@@ -187,7 +159,6 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
         <motion.div className="welcome-stats" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.4 }}>
           {stats.map((s, i) => (
             <div key={i} className="stat-card">
-              <span className="stat-emoji">{s.emoji}</span>
               <span className="stat-value">{s.value}</span>
               <span className="stat-label">{s.label}</span>
             </div>
@@ -196,20 +167,20 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
 
         {/* Gate Chips */}
         <motion.div className="welcome-gates-section" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.4 }}>
-          <h3 className="section-title">📍 7个校门全覆盖</h3>
+          <h3 className="section-title">7个校门全覆盖</h3>
           <div className="gate-chips">
             {GATES.map((gate, i) => (
-              <motion.button key={gate.id} className="gate-chip" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5 + i * 0.06 }} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => onSelectGate(gate)}>
+              <button key={gate.id} className="gate-chip" onClick={() => onSelectGate(gate)}>
                 <span className="chip-num" style={{ background: GATE_COLORS[i] }}>{gate.number}</span>
                 <span className="chip-name">{gate.shortName}</span>
-              </motion.button>
+              </button>
             ))}
           </div>
         </motion.div>
 
         {/* CTA */}
         <motion.div className="welcome-cta" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.4 }}>
-          <motion.button className="btn-primary" whileHover={{ scale: 1.05, boxShadow: '0 12px 40px rgba(0,113,227,0.4)' }} whileTap={{ scale: 0.95 }} onClick={onStart}>
+          <motion.button className="btn-primary" whileTap={{ scale: 0.98 }} onClick={onStart}>
             开始探索 <span>→</span>
           </motion.button>
           <p className="hint">点击按钮浏览全校门生活指南</p>
@@ -217,7 +188,7 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
 
         {/* 薅羊毛日历（调研数据 65-127） */}
         <motion.div className="welcome-gates-section" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.4 }}>
-          <h3 className="section-title">🐑 薅羊毛日历</h3>
+          <h3 className="section-title">薅羊毛日历</h3>
           <p style={{ fontSize: 13, color: '#888', marginTop: -4, marginBottom: 12 }}>按星期整理的品牌优惠活动，照着日子吃更划算</p>
           <div className="promo-grid">
             {PROMO_DAY_ORDER.map(day => (
@@ -225,11 +196,10 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
                 <div className="promo-day-title">{day}</div>
                 {PROMOTIONS.filter(p => p.dayGroup === day).map((p, i) => (
                   <div key={`${p.brand}-${i}`} className="promo-item">
-                    <span className="promo-emoji">{p.emoji}</span>
                     <div className="promo-text">
                       <span className="promo-brand">{p.brand}<em>{p.type}</em></span>
                       <span className="promo-deal">{p.deal}</span>
-                      {p.note && <span className="promo-note">📌 {p.note}</span>}
+                      {p.note && <span className="promo-note">{p.note}</span>}
                     </div>
                   </div>
                 ))}
@@ -239,7 +209,7 @@ function WelcomeView({ onStart, onSelectGate, viewMode, onToggleView, onOpenShop
         </motion.div>
 
         <footer className="page-footer">
-          <p>🎓 燕山大学周边生活指南 · 探索校园美食与生活</p>
+          <p>燕山大学周边生活指南 · 探索校园美食与生活</p>
         </footer>
       </div>
     </div>
@@ -256,19 +226,19 @@ function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }:
       {/* Header */}
       <header className="gates-header">
         <button className="btn-back" onClick={onBack}>← 返回</button>
-        <h1 className="gates-title">🎓 选择校门</h1>
+        <h1 className="gates-title">选择校门</h1>
         <p className="gates-subtitle">7个校门 · 点击探索每一个角落</p>
         {/* Mode Switcher */}
         <div className="mode-bar compact">
-          <button className="mode-btn active">🗂️ 列表</button>
-          <button className="mode-btn" onClick={onToggleView}>🗺️ 地图</button>
+          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
+          <button className="mode-btn" onClick={onToggleView}><MapIcon size={14} style={{ verticalAlign: -2, marginRight: 6 }} />地图</button>
         </div>
       </header>
 
       {/* Gate Cards */}
       <main className="gates-grid">
         {GATES.map((gate, i) => (
-          <motion.button key={gate.id} className="gate-card" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08, duration: 0.4 }} whileHover={{ y: -6, boxShadow: '0 16px 48px rgba(0,0,0,0.12)' }} whileTap={{ scale: 0.97 }} onClick={() => onSelectGate(gate)}>
+          <motion.button key={gate.id} className="gate-card" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05, duration: 0.3 }} whileTap={{ scale: 0.99 }} onClick={() => onSelectGate(gate)}>
             <div className="gate-card-img" style={{ backgroundImage: `url(/images/gate${i === 0 ? '1' : i === 1 ? '2' : i === 2 ? '3' : i === 3 ? '4' : i === 4 ? '5' : i === 5 ? '6' : '7'}.jpg)` }}>
               <div className="gate-card-overlay" />
               <div className="gate-card-badge">{gate.number}号门</div>
@@ -278,16 +248,16 @@ function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }:
                 <h2>{gate.name}</h2>
                 <span className="campus-tag">{gate.campus}</span>
               </div>
-              <p className="gate-card-loc">📍 {gate.location}</p>
+              <p className="gate-card-loc">{gate.location}</p>
               <p className="gate-card-desc">{gate.description}</p>
               <div className="gate-card-stats">
-                <span>🏪 {getTotalShopCount(gate)}家店铺</span>
-                <span>🏫 {gate.insideBuildings.length}个建筑</span>
-                <span>🌆 {gate.outsideBuildings.length}个商圈</span>
+                <span>{getTotalShopCount(gate)}家店铺</span>
+                <span>{gate.insideBuildings.length}个建筑</span>
+                <span>{gate.outsideBuildings.length}个商圈</span>
               </div>
               <div className="gate-card-buildings">
                 {[...gate.insideBuildings, ...gate.outsideBuildings].slice(0, 3).map(b => (
-                  <span key={b.id} className="building-tag">{b.emoji} {b.name}</span>
+                  <span key={b.id} className="building-tag">{b.name}</span>
                 ))}
                 {[...gate.insideBuildings, ...gate.outsideBuildings].length > 3 && (
                   <span className="building-tag more">+{[...gate.insideBuildings, ...gate.outsideBuildings].length - 3}</span>
@@ -300,7 +270,7 @@ function GatesView({ onBack, onSelectGate, viewMode, onToggleView, onOpenShop }:
       </main>
 
       <footer className="page-footer">
-        <p>🎓 燕山大学周边生活指南 · 探索校园美食与生活</p>
+        <p>燕山大学周边生活指南 · 探索校园美食与生活</p>
       </footer>
     </div>
   );
@@ -341,8 +311,8 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
           <button className="btn-back glass" onClick={onBack}>← 校门列表</button>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
             <div className="detail-hero-badge">{gate.number}号门</div>
-            <h1 className="detail-hero-title">{gate.emoji} {gate.name}</h1>
-            <p className="detail-hero-loc">📍 {gate.location}</p>
+            <h1 className="detail-hero-title">{gate.name}</h1>
+            <p className="detail-hero-loc">{gate.location}</p>
             <p className="detail-hero-desc">{gate.description}</p>
           </motion.div>
         </div>
@@ -352,23 +322,23 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
       <div className="detail-controls">
         {/* Mode Switcher */}
         <div className="mode-bar compact">
-          <button className="mode-btn active">🗂️ 列表</button>
-          <button className="mode-btn" onClick={onToggleView}>🗺️ 地图</button>
+          <button className="mode-btn active"><List size={14} style={{ verticalAlign: -2, marginRight: 6 }} />列表</button>
+          <button className="mode-btn" onClick={onToggleView}><MapIcon size={14} style={{ verticalAlign: -2, marginRight: 6 }} />地图</button>
         </div>
 
         {/* Section Tabs */}
         <div className="detail-section-tabs">
           <button className={`detail-section-tab ${activeSection === 'inside' ? 'active' : ''}`} onClick={() => setActiveSection('inside')}>
-            🏫 校内 <span className="d-tab-count">{gate.insideBuildings.reduce((s, b) => s + b.floors.reduce((fs, f) => fs + f.shops.length, 0), 0) + gate.insideSpots.length}</span>
+            校内 <span className="d-tab-count">{gate.insideBuildings.reduce((s, b) => s + b.floors.reduce((fs, f) => fs + f.shops.length, 0), 0) + gate.insideSpots.length}</span>
           </button>
           <button className={`detail-section-tab ${activeSection === 'outside' ? 'active' : ''}`} onClick={() => setActiveSection('outside')}>
-            🌆 校外 <span className="d-tab-count">{gate.outsideBuildings.reduce((s, b) => s + b.floors.reduce((fs, f) => fs + f.shops.length, 0), 0) + gate.outsideSpots.length}</span>
+            校外 <span className="d-tab-count">{gate.outsideBuildings.reduce((s, b) => s + b.floors.reduce((fs, f) => fs + f.shops.length, 0), 0) + gate.outsideSpots.length}</span>
           </button>
         </div>
 
         {/* Search */}
         <div className="detail-search">
-          <span className="ds-icon">🔍</span>
+          <span className="ds-icon"><Search size={15} /></span>
           <input type="text" placeholder={`搜索${activeSection === 'inside' ? '校内' : '校外'}店铺...`} value={searchQuery} onChange={e => setSearchQuery(e.target.value)} />
           {searchQuery && <button className="ds-clear" onClick={() => setSearchQuery('')}>✕</button>}
         </div>
@@ -380,7 +350,7 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
             <button key={c.id} className={`df-btn ${activeCat === c.id ? 'active' : ''}`}
               style={activeCat === c.id ? { background: c.color, color: '#fff', borderColor: c.color } : {}}
               onClick={() => setActiveCat(c.id)}>
-              {c.emoji} {c.name}
+              <span className="cat-dot" style={{ '--cat-dot-color': activeCat === c.id ? '#fff' : c.color } as React.CSSProperties} /> {c.name}
             </button>
           ))}
         </div>
@@ -391,19 +361,18 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
         {searchQuery && searchResults ? (
           <div className="detail-search-results">
             <div className="dsr-header">
-              <h3>🔍 "{searchQuery}"</h3>
+              <h3>"{searchQuery}"</h3>
               <span>{searchResults.length}家</span>
             </div>
-            {searchResults.length === 0 ? <div className="empty">😕 未找到</div> : (
+            {searchResults.length === 0 ? <div className="empty">未找到相关店铺</div> : (
               <div className="shop-grid">
                 {searchResults.map((r, i) => (
                   <motion.button key={i} className="shop-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }}
                     style={{ '--cat-color': getCategoryColor(r.shop.category) } as React.CSSProperties}
                     onClick={() => onOpenShop(r.shop, gate.name, r.building, r.floor, r.direction)}>
-                    <span className="sc-emoji">{r.shop.emoji}</span>
                     <span className="sc-name">{r.shop.name}</span>
-                    <span className="sc-cat">{CAT_EMOJI[r.shop.category]} {getCategoryName(r.shop.category)}</span>
-                    {r.building && <span className="sc-loc">📍 {r.building}</span>}
+                    <span className="sc-cat"><span className="cat-dot" style={{ '--cat-dot-color': getCategoryColor(r.shop.category) } as React.CSSProperties} /> {getCategoryName(r.shop.category)}</span>
+                    {r.building && <span className="sc-loc">{r.building}</span>}
                   </motion.button>
                 ))}
               </div>
@@ -412,7 +381,7 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
         ) : (
           <>
             <div className="detail-section-label">
-              <h3>{activeSection === 'inside' ? '🏫' : '🌆'} {activeSection === 'inside' ? '校内方向' : '校外方向'}</h3>
+              <h3>{activeSection === 'inside' ? '校内方向' : '校外方向'}</h3>
               <span>{currentBuildings.reduce((s, b) => s + b.floors.reduce((fs, f) => fs + filterShops(f.shops).length, 0), 0) + filterShops(currentSpots).length} 家</span>
             </div>
 
@@ -423,10 +392,9 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
               return (
                 <div key={b.id} className="detail-building" style={{ '--accent': b.accentColor } as React.CSSProperties}>
                   <div className="db-header" onClick={() => toggleBuilding(b.id)}>
-                    <span className="db-emoji">{b.emoji}</span>
                     <div className="db-info"><h3>{b.name}</h3><p>{b.description}</p></div>
                     {onLocateOnMap && (
-                      <button className="db-locate" title="在地图上查看" onClick={e => { e.stopPropagation(); onLocateOnMap(b); }}>📍 地图</button>
+                      <button className="db-locate" title="在地图上查看" onClick={e => { e.stopPropagation(); onLocateOnMap(b); }}>地图</button>
                     )}
                     <span className="db-toggle">{expanded ? '▼' : '▶'}</span>
                   </div>
@@ -443,12 +411,11 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
                             </div>
                             <div className="shop-grid">
                               {filtered.map((s, idx) => (
-                                <motion.button key={idx} className="shop-card" whileHover={{ y: -4, boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}
+                                <motion.button key={idx} className="shop-card"
                                   style={{ '--cat-color': getCategoryColor(s.category) } as React.CSSProperties}
                                   onClick={() => onOpenShop(s, gate.name, b.name, f.floorName, activeSection === 'inside' ? '校内' : '校外')}>
-                                  <span className="sc-emoji">{s.emoji}</span>
                                   <span className="sc-name">{s.name}</span>
-                                  <span className="sc-cat">{CAT_EMOJI[s.category]} {getCategoryName(s.category)}</span>
+                                  <span className="sc-cat"><span className="cat-dot" style={{ '--cat-dot-color': getCategoryColor(s.category) } as React.CSSProperties} /> {getCategoryName(s.category)}</span>
                                 </motion.button>
                               ))}
                             </div>
@@ -463,16 +430,15 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
 
             {filterShops(currentSpots).length > 0 && (
               <div className="detail-building">
-                <div className="db-header no-toggle"><span className="db-emoji">📍</span><div className="db-info"><h3>其他地点</h3></div></div>
+                <div className="db-header no-toggle"><div className="db-info"><h3>其他地点</h3></div></div>
                 <div className="db-body">
                   <div className="shop-grid">
                     {filterShops(currentSpots).map((s, i) => (
-                      <motion.button key={i} className="shop-card" whileHover={{ y: -4 }}
+                      <motion.button key={i} className="shop-card"
                         style={{ '--cat-color': getCategoryColor(s.category) } as React.CSSProperties}
                         onClick={() => onOpenShop(s, gate.name, undefined, undefined, activeSection === 'inside' ? '校内' : '校外')}>
-                        <span className="sc-emoji">{s.emoji}</span>
                         <span className="sc-name">{s.name}</span>
-                        <span className="sc-cat">{CAT_EMOJI[s.category]} {getCategoryName(s.category)}</span>
+                        <span className="sc-cat"><span className="cat-dot" style={{ '--cat-dot-color': getCategoryColor(s.category) } as React.CSSProperties} /> {getCategoryName(s.category)}</span>
                       </motion.button>
                     ))}
                   </div>
@@ -483,7 +449,7 @@ function GateDetailView({ gate, onBack, onOpenShop, viewMode, onToggleView, onLo
         )}
       </main>
 
-      <footer className="page-footer"><p>🎓 燕山大学周边生活指南 · {gate.name}</p></footer>
+      <footer className="page-footer"><p>燕山大学周边生活指南 · {gate.name}</p></footer>
     </div>
   );
 }
@@ -543,23 +509,21 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const center = highlightGate ? toGCJ(highlightGate.lat, highlightGate.lng) : toGCJ(39.9065, 119.5320);
+    const center: L.LatLngExpression = highlightGate ? [highlightGate.lat, highlightGate.lng] : [39.9065, 119.5320];
     const map = L.map(containerRef.current, { zoomControl: false }).setView(center, highlightGate ? 16 : 14);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
-    // 高德中文底图（GCJ-02 坐标系，打点统一走 toGCJ 转换）；黑玻璃主题加暗色滤镜
-    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
-      attribution: '&copy; <a href="https://www.amap.com/">高德地图 AutoNavi</a>',
-      maxNativeZoom: 18, maxZoom: 19, subdomains: ['1', '2', '3', '4'],
+    // CARTO 瓦片（WGS84，数据坐标直接可用）：亮色主题 light / 暗色主题 dark
+    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${isGlass ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      maxZoom: 19, subdomains: 'abcd',
     }).addTo(map);
-    // 暗色滤镜作用于整个瓦片图层容器（单张瓦片加 filter 会产生层叠上下文导致缩放错位）
-    if (isGlass) map.getContainer().classList.add('dark-map');
     GATES.forEach((gate, i) => {
       const color = GATE_COLORS[i % GATE_COLORS.length];
       const icon = L.divIcon({
-        html: `<div class="map-marker-gate" style="--m-color:${color};" data-gate="${gate.id}"><div class="marker-pulse"></div><div class="marker-core">${gate.emoji}</div></div>`,
+        html: `<div class="map-marker-gate" style="--m-color:${color};" data-gate="${gate.id}"><div class="marker-pulse"></div><div class="marker-core">${gate.number}</div></div>`,
         className: 'gate-marker-wrap', iconSize: [48, 48], iconAnchor: [24, 24],
       });
-      const marker = L.marker(toGCJ(gate.lat, gate.lng), { icon, opacity: 0 }).addTo(map);
+      const marker = L.marker([gate.lat, gate.lng], { icon, opacity: 0 }).addTo(map);
       marker.on('click', () => setSelectedLocation({ type: 'gate', gate }));
       const t = window.setTimeout(() => marker.setOpacity(1), 300 + i * 120);
       timeoutsRef.current.push(t);
@@ -569,10 +533,10 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
       const color = GATE_COLORS[gi % GATE_COLORS.length];
       [...gate.insideBuildings, ...gate.outsideBuildings].forEach((b, bi) => {
         const bIcon = L.divIcon({
-          html: `<div class="map-marker-building" style="--m-color:${color};"><div class="marker-b-core">${b.emoji}</div></div>`,
+          html: `<div class="map-marker-building" style="--m-color:${color};"><div class="marker-b-core"></div></div>`,
           className: 'building-marker-wrap', iconSize: [36, 36], iconAnchor: [18, 18],
         });
-        const m = L.marker(toGCJ(b.lat, b.lng), { icon: bIcon, opacity: 0 }).addTo(map);
+        const m = L.marker([b.lat, b.lng], { icon: bIcon, opacity: 0 }).addTo(map);
         m.on('click', () => setSelectedLocation({ type: 'building', gate, building: b }));
         const t = window.setTimeout(() => m.setOpacity(1), 600 + gi * 80 + bi * 60);
         timeoutsRef.current.push(t);
@@ -584,14 +548,14 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
 
     // 店铺级打点：带真实坐标的店（校外美食街、城市周边等）
     shopMarkersOf(GATES).forEach(({ lat, lng, shop, gate, building }, i) => {
-      const cm = L.circleMarker(toGCJ(lat, lng), {
+      const cm = L.circleMarker([lat, lng], {
         radius: 6,
         color: '#ffffff',
         weight: 1.5,
         fillColor: getCategoryColor(shop.category),
         fillOpacity: 0.9,
       }).addTo(map);
-      cm.bindTooltip(`${shop.emoji ?? ''} ${shop.name}`, { direction: 'top', offset: [0, -8] });
+      cm.bindTooltip(shop.name, { direction: 'top', offset: [0, -8] });
       cm.on('click', () => {
         const inside = gate.insideBuildings.includes(building);
         const floor = building.floors.find(f => f.shops.some(s => s.name === shop.name));
@@ -617,7 +581,7 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
   useEffect(() => {
     if (mapRef.current && selectedLocation) {
       const target = selectedLocation.type === 'gate' ? selectedLocation.gate : selectedLocation.building!;
-      mapRef.current.flyTo(toGCJ(target.lat, target.lng), 17, { duration: 0.8, easeLinearity: 0.25 });
+      mapRef.current.flyTo([target.lat, target.lng], 17, { duration: 0.8, easeLinearity: 0.25 });
     }
   }, [selectedLocation]);
 
@@ -641,12 +605,11 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
   }, [selectedLocation]);
 
   const locName = selectedLocation?.type === 'gate' ? selectedLocation.gate.name : selectedLocation?.building?.name;
-  const locEmoji = selectedLocation?.type === 'gate' ? selectedLocation.gate.emoji : selectedLocation?.building?.emoji;
   const locDesc = selectedLocation?.type === 'gate' ? selectedLocation.gate.description : selectedLocation?.building?.description;
   const locCount = selectedLocation?.type === 'gate' ? getTotalShopCount(selectedLocation.gate) : selectedLocation?.building?.floors.reduce((s, f) => s + f.shops.length, 0) ?? 0;
   const gateColor = selectedLocation ? GATE_COLORS[GATES.findIndex(g => g.id === selectedLocation.gate.id) % GATE_COLORS.length] : '#0071e3';
 
-  const pd = { gateColor, locEmoji: locEmoji ?? '', locName: locName ?? '', locDesc: locDesc ?? '', locCount, locationShops, selectedLocation: selectedLocation!, onOpenShop, onViewList };
+  const pd = { gateColor, locName: locName ?? '', locDesc: locDesc ?? '', locCount, locationShops, selectedLocation: selectedLocation!, onOpenShop, onViewList };
 
   return (
     <motion.div className="map-page" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: 'easeOut' }}>
@@ -660,12 +623,12 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
       </AnimatePresence>
       <div className="map-topbar">
         <div className="map-topbar-inner">
-          <motion.button className="btn-back" onClick={onToggleView} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>← 返回列表</motion.button>
+          <motion.button className="btn-back" onClick={onToggleView}>← 返回列表</motion.button>
           <div className="map-title-wrap">
-            <h3 className="map-title">🗺️ 燕大生活地图</h3>
-            <span className="map-subtitle">{selectedLocation ? `${locEmoji} ${locName}` : '点击标记探索'}</span>
+            <h3 className="map-title">燕大生活地图</h3>
+            <span className="map-subtitle">{selectedLocation ? locName : '点击标记探索'}</span>
           </div>
-          <div className="map-count-badge" style={{ background: gateColor + '18', color: gateColor }}>🏪 {selectedLocation ? locCount : grandTotalShops(GATES)}家</div>
+          <div className="map-count-badge" style={{ background: gateColor + '18', color: gateColor }}>{selectedLocation ? locCount : grandTotalShops(GATES)}家</div>
         </div>
       </div>
       <div className="map-main">
@@ -690,8 +653,8 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
         <div className="map-sheet-handle" />
         <div className="map-gate-list">
           {GATES.map((gate, i) => (
-            <motion.button key={gate.id} className={`map-gate-chip ${selectedLocation?.type === 'gate' && selectedLocation.gate.id === gate.id ? 'active' : ''}`} onClick={() => setSelectedLocation({ type: 'gate', gate })} whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0 + i * 0.06 }}>
-              <span className="mgc-emoji" style={{ background: GATE_COLORS[i] + '18', color: GATE_COLORS[i] }}>{gate.emoji}</span>
+            <motion.button key={gate.id} className={`map-gate-chip ${selectedLocation?.type === 'gate' && selectedLocation.gate.id === gate.id ? 'active' : ''}`} onClick={() => setSelectedLocation({ type: 'gate', gate })} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.0 + i * 0.05 }}>
+              <span className="mgc-emoji" style={{ background: GATE_COLORS[i] + '18', color: GATE_COLORS[i] }}>{gate.number}</span>
               <span className="mgc-name">{gate.shortName}</span>
               <span className="mgc-count">{getTotalShopCount(gate)}</span>
             </motion.button>
@@ -703,8 +666,8 @@ function MapView({ onToggleView, highlightGate, highlightBuilding, onOpenShop, o
 }
 
 /* ========== PANEL CONTENT (shared) ========== */
-function PanelContent({ gateColor, locEmoji, locName, locDesc, locCount, locationShops, selectedLocation, onOpenShop, onViewList, onClose }: {
-  gateColor: string; locEmoji: string; locName: string; locDesc: string; locCount: number;
+function PanelContent({ gateColor, locName, locDesc, locCount, locationShops, selectedLocation, onOpenShop, onViewList, onClose }: {
+  gateColor: string; locName: string; locDesc: string; locCount: number;
   locationShops: { shop: Shop; building?: string; floor?: string; dir: string }[];
   selectedLocation: { type: 'gate' | 'building'; gate: Gate; building?: Building };
   onOpenShop?: (s: Shop, gn: string, b?: string, f?: string, l?: string) => void;
@@ -715,23 +678,21 @@ function PanelContent({ gateColor, locEmoji, locName, locDesc, locCount, locatio
     <>
       <div className="mdp-hero" style={{ background: `linear-gradient(135deg, ${gateColor}, ${gateColor}dd)` }}>
         <button className="mdp-hero-close" onClick={onClose}>✕</button>
-        <span className="mdp-hero-emoji">{locEmoji}</span>
         <h3>{locName}</h3>
         <p>{locDesc}</p>
-        <div className="mdp-hero-count">🏪 {locCount}家店铺</div>
+        <div className="mdp-hero-count">{locCount}家店铺</div>
         {onViewList && (
-          <button className="mdp-view-list" onClick={() => onViewList(selectedLocation.gate)}>📋 查看「{selectedLocation.gate.name}」完整攻略 →</button>
+          <button className="mdp-view-list" onClick={() => onViewList(selectedLocation.gate)}>查看「{selectedLocation.gate.name}」完整攻略 →</button>
         )}
       </div>
       <div className="mdp-shops">
         {locationShops.map((item, i) => (
-          <motion.div key={`${item.shop.name}-${i}`} className="mdp-shop-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, duration: 0.3 }} style={{ '--cat-color': getCategoryColor(item.shop.category) } as React.CSSProperties} onClick={() => onOpenShop?.(item.shop, selectedLocation.gate.name, item.building, item.floor, item.dir)}>
+          <motion.div key={`${item.shop.name}-${i}`} className="mdp-shop-card" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03, duration: 0.2 }} style={{ '--cat-color': getCategoryColor(item.shop.category) } as React.CSSProperties} onClick={() => onOpenShop?.(item.shop, selectedLocation.gate.name, item.building, item.floor, item.dir)}>
             <div className="mdp-shop-header">
-              <span className="mdp-s-emoji">{item.shop.emoji}</span>
               <div className="mdp-s-info">
                 <span className="mdp-s-name">{item.shop.name}</span>
                 <span className="mdp-s-meta">
-                  {CAT_EMOJI[item.shop.category]} {getCategoryName(item.shop.category)}
+                  <span className="cat-dot" style={{ '--cat-dot-color': getCategoryColor(item.shop.category) } as React.CSSProperties} /> {getCategoryName(item.shop.category)}
                   {item.building && ` · ${item.building}`}
                   {item.floor && ` · ${item.floor}`}
                   <span className={`mdp-s-dir ${item.dir === '校内' ? 'in' : 'out'}`}>{item.dir}</span>
@@ -740,7 +701,7 @@ function PanelContent({ gateColor, locEmoji, locName, locDesc, locCount, locatio
               <span className="mdp-s-arrow">→</span>
             </div>
             <div className="mdp-recommend">
-              <span className="mdp-star">⭐</span>
+              <span className="mdp-star">★</span>
               <p>{item.shop.recommend}</p>
             </div>
           </motion.div>
@@ -804,9 +765,8 @@ function ShopModal({ data, onClose }: { data: { shop: Shop; gateName: string; bu
         <div className={`modal-hero${shop.photo ? ' has-photo' : ''}`} style={shop.photo
           ? { backgroundImage: `linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.45)), url(${shop.photo})` }
           : { background: `linear-gradient(135deg, ${color}, ${color}dd)` }}>
-          <span className="modal-emoji">{shop.emoji}</span>
           <h2>{shop.name}</h2>
-          <span className="modal-cat">{CAT_EMOJI[shop.category]} {getCategoryName(shop.category)}</span>
+          <span className="modal-cat">{getCategoryName(shop.category)}</span>
           {shop.id && (
             <button
               className={`modal-fav-btn ${isFavorite ? 'active' : ''}`}
@@ -824,28 +784,28 @@ function ShopModal({ data, onClose }: { data: { shop: Shop; gateName: string; bu
           )}
 
           <div className="modal-loc-grid">
-            <div className="loc-cell"><span>🏫</span><div><label>校门</label><p>{gateName}</p></div></div>
-            {building && <div className="loc-cell"><span>🏢</span><div><label>建筑</label><p>{building}</p></div></div>}
-            {floor && <div className="loc-cell"><span>📶</span><div><label>楼层</label><p>{floor}</p></div></div>}
-            <div className="loc-cell"><span>📍</span><div><label>位置</label><p>{location}</p></div></div>
-            {shop.price && <div className="loc-cell"><span>💰</span><div><label>人均</label><p>{shop.price}</p></div></div>}
-            {shop.source && <div className="loc-cell"><span>🧾</span><div><label>信息来源</label><p>{shop.source}</p></div></div>}
+            <div className="loc-cell"><div><label>校门</label><p>{gateName}</p></div></div>
+            {building && <div className="loc-cell"><div><label>建筑</label><p>{building}</p></div></div>}
+            {floor && <div className="loc-cell"><div><label>楼层</label><p>{floor}</p></div></div>}
+            <div className="loc-cell"><div><label>位置</label><p>{location}</p></div></div>
+            {shop.price && <div className="loc-cell"><div><label>人均</label><p>{shop.price}</p></div></div>}
+            {shop.source && <div className="loc-cell"><div><label>信息来源</label><p>{shop.source}</p></div></div>}
           </div>
 
           <div className="modal-card">
-            <h4>📋 简介</h4>
+            <h4>简介</h4>
             <p>{shop.description}</p>
           </div>
 
           <div className="modal-card recommend" style={{ '--cat-color': color } as React.CSSProperties}>
-            <h4>⭐ 推荐理由</h4>
+            <h4>推荐理由</h4>
             <p>{shop.recommend}</p>
           </div>
 
           {/* 评论与收藏（需要 API 数据） */}
           {shop.id ? (
             <div className="modal-card modal-comments">
-              <h4>💬 同学评论 {comments ? `(${comments.length})` : ''}</h4>
+              <h4>同学评论 {comments ? `(${comments.length})` : ''}</h4>
               {user ? (
                 <div className="comment-composer">
                   <div className="comment-rating">

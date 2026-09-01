@@ -1,279 +1,37 @@
-/* ===== LIQUID GLASS v2 - iOS 18 Style (Skin Layer) =====
-   仅覆盖颜色 / 背景 / 边框 / 阴影 / 模糊等视觉效果。
-   所有布局（尺寸、间距、圆角、字号、宽度）一律继承 App.css，
-   与经典明亮模式保持完全一致。 */
+/* ===== 极简工具风 · 暗色皮肤层 =====
+   颜色 token 已全部在 App.css 的 glass 变量块中定义，
+   本文件只保留暗色入口特有的少量覆盖。 */
 
 body {
-  background: #1a1a2e;
-  color: #fff;
+  background: #0a0a0a;
+  color: #ededed;
 }
 
-/* ===== 皮肤变量（覆盖 App.css glass 主题中的配色） ===== */
-:root[data-theme="glass"] {
-  --bg-body: #1a1a2e;
-  --bg-app: transparent;
-  --modebar-bg: rgba(22, 33, 62, 0.7);
-  --modebar-border: 1px solid rgba(59, 130, 246, 0.15);
-  --modebar-shadow: inset 0 1px 1px rgba(255,255,255,0.08), 0 8px 32px rgba(0,0,0,0.25);
-  --modebtn-active-bg: rgba(59, 130, 246, 0.25);
-  --modebtn-active-color: #93bbfd;
-  --detail-controls-bg: rgba(22, 33, 62, 0.85);
-  --detail-controls-border: 1px solid rgba(255,255,255,0.1);
-  --map-page-bg: #1a1a2e;
-  --map-topbar-bg: rgba(22, 33, 62, 0.85);
-  --map-topbar-border: 1px solid rgba(255,255,255,0.1);
-  --map-detail-bg: rgba(22, 33, 62, 0.9);
-  --map-detail-border: 1px solid rgba(255,255,255,0.12);
-  --modal-bg: rgba(22, 33, 62, 0.95);
-  --bottomsheet-bg: rgba(22, 33, 62, 0.7);
-  --bottomsheet-border: 1px solid rgba(59, 130, 246, 0.15);
-}
-
-/* ===== 通用液态玻璃表面（更明亮的玻璃质感） ===== */
-.stat-card,
-.gate-chip,
-.gate-card,
-.detail-building,
-.shop-card,
-.detail-search-results,
-.detail-section-label span,
-.gate-card-badge,
-.detail-hero-badge,
-.welcome-badge,
-.campus-tag,
-.building-tag,
-.map-count-badge,
-.mdp-hero-count,
-.mdp-shop-card,
-.map-gate-chip,
-.modal-cat,
-.modal-tag,
-.loc-cell,
-.modal-card,
-.modal-close,
-.ds-clear {
-  background: rgba(255,255,255,0.12);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255,255,255,0.2);
-  box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.15);
-}
-
-/* 更厚重的玻璃卡片（大门卡 / 建筑卡 / 弹窗） */
-.gate-card,
-.detail-building,
-.modal-content {
-  background: rgba(255,255,255,0.12);
-  backdrop-filter: blur(50px) saturate(200%);
-  -webkit-backdrop-filter: blur(50px) saturate(200%);
-  border: 1px solid rgba(255,255,255,0.25);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,0.25), inset 0 -1px 1px rgba(255,255,255,0.05), 0 8px 32px rgba(0,0,0,0.2);
-}
-
-.modal-content {
-  background: rgba(22, 33, 62, 0.95);
-  border: 1px solid rgba(255,255,255,0.2);
-  box-shadow: 0 -8px 48px rgba(0,0,0,0.5);
-}
-
-/* ===== Hover 反馈（仅颜色/阴影） ===== */
-.stat-card:hover { border-color: rgba(255,255,255,0.45); box-shadow: inset 0 1px 3px rgba(255,255,255,0.35), 0 16px 48px rgba(0,0,0,0.25); }
-.gate-chip:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.35); box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,0,0.1); }
-.gate-card:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.4); box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.08), 0 16px 48px rgba(0,0,0,0.3); }
-.shop-card:hover { background: rgba(255,255,255,0.2); box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), 0 8px 24px rgba(0,0,0,0.2); }
-.db-header:hover { background: rgba(255,255,255,0.06); }
-.db-header.no-toggle:hover { background: transparent; }
-.mdp-shop-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); }
-.mdp-shop-card:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.3); }
-.map-gate-chip:hover { background: rgba(255,255,255,0.16); }
-.map-gate-chip.active { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.4); box-shadow: inset 0 1px 1px rgba(255,255,255,0.15); color: #fff; }
-
-/* ===== 文字与点缀色 ===== */
-.gate-card-link { color: #60a5fa; }
-.building-tag.more { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.5); }
-.mgc-emoji { background: rgba(255,255,255,0.12); }
-.mgc-count { color: rgba(255,255,255,0.4); }
+/* 暗色下搜索图标、文字点缀 */
+.gate-card-link { color: #818cf8; }
 .mdp-s-dir.in { background: rgba(46,125,50,0.2); color: #81c784; }
 .mdp-s-dir.out { background: rgba(230,81,0,0.15); color: #ff9800; }
-.mdp-recommend { background: rgba(255,255,255,0.06); }
+.mdp-recommend { background: #1a1a1a; }
+.page-footer { color: rgba(255,255,255,0.25); }
 .map-sheet-handle { background: rgba(255,255,255,0.2); }
-.page-footer { color: rgba(255,255,255,0.2); }
 
-/* ===== 返回按钮 / 主按钮 ===== */
-.btn-back,
-.map-topbar-inner .btn-back {
-  background: rgba(255,255,255,0.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.2);
-  box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.15);
-}
-
-.btn-back:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.3); }
-
-.btn-primary {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
-  box-shadow: 0 8px 32px rgba(59,130,246,0.4), inset 0 1px 2px rgba(255,255,255,0.3);
-  border: 1px solid rgba(255,255,255,0.25);
-}
-
-.btn-primary:hover { box-shadow: 0 12px 40px rgba(59,130,246,0.5), inset 0 1px 3px rgba(255,255,255,0.4); }
-
-/* ===== 模式切换条（深蓝色玻璃舱） ===== */
-.mode-bar.compact { background: rgba(22, 33, 62, 0.5); }
-
-/* ===== 校内 / 校外 分段标签 ===== */
-.detail-section-tab {
-  background: rgba(255,255,255,0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.5);
-}
-
-.detail-section-tab.active {
-  background: rgba(255,255,255,0.22);
-  color: #fff;
-  border-color: rgba(255,255,255,0.4);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.2), 0 4px 16px rgba(0,0,0,0.15);
-}
-
-.d-tab-count { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.5); }
-.detail-section-tab.active .d-tab-count { background: rgba(255,255,255,0.18); color: #fff; }
-
-/* ===== 搜索框 ===== */
-.detail-search input {
-  background: rgba(255,255,255,0.12);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.2);
-  box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.15);
-}
-
-.detail-search input:focus { border-color: rgba(255,255,255,0.4); box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.2), 0 0 0 3px rgba(59,130,246,0.2); }
-
-/* ===== 分类筛选 ===== */
-.df-btn {
-  background: rgba(255,255,255,0.1);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow: inset 0 0.5px 1px rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.7);
-}
-
-.df-btn.active {
-  background: rgba(255,255,255,0.18);
-  border-color: rgba(255,255,255,0.4);
-  box-shadow: inset 0 1px 2px rgba(255,255,255,0.2);
-  color: #fff;
-}
-
-/* ===== 地图皮肤 ===== */
-.map-loading { background: rgba(0,0,0,0.92); }
-
-.map-bottomsheet { box-shadow: inset 0 1px 1px rgba(255,255,255,0.08), 0 -4px 24px rgba(0,0,0,0.15); }
-
-.marker-core {
-  border: 2.5px solid rgba(255,255,255,0.9);
-  box-shadow: 0 2px 12px rgba(0,0,0,0.4), 0 0 0 4px rgba(255,255,255,0.1), inset 0 1px 2px rgba(255,255,255,0.2);
-}
-
-.marker-b-core { background: rgba(0,0,0,0.5); }
-
-.mdp-hero { border-bottom: 1px solid rgba(255,255,255,0.1); }
-.mdp-hero-close { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.25); }
-.mdp-hero-close:hover { background: rgba(255,255,255,0.25); }
-
-/* ===== 弹窗皮肤 ===== */
-.modal-overlay { background: rgba(0,0,0,0.5); }
-.modal-close:hover { background: rgba(255,255,255,0.25); }
-
-.modal-card.recommend {
-  background: linear-gradient(135deg, rgba(255,107,53,0.15), rgba(255,107,53,0.06));
-  border: 1px solid rgba(255,107,53,0.3);
-}
-
-/* ===== LEAFLET ===== */
-.leaflet-container { background: #16213e !important; }
+/* LEAFLET 暗色底 */
+.leaflet-container { background: #0a0a0a !important; }
 .leaflet-popup-content-wrapper {
-  background: rgba(22, 33, 62, 0.95) !important;
-  border: 1px solid rgba(255,255,255,0.15) !important;
+  background: #141414 !important;
+  border: 1px solid #242424 !important;
 }
-.leaflet-popup-tip { background: rgba(22, 33, 62, 0.95) !important; }
+.leaflet-popup-tip { background: #141414 !important; }
 
-/* ===== 手机端减特效（≤768px）：本文件后于 App.css 加载，必须在这里再关一次，
-   否则玻璃版卡片的 20~50px 模糊会在手机端全量渲染 ===== */
+/* 手机端：吸顶栏/悬浮层实底（暗色） */
 @media (max-width: 768px) {
-  /* 关掉模糊后，吸顶栏/悬浮层改为实底，避免下层滚动内容透出（与本皮肤一致的深海军蓝） */
   :root[data-theme="glass"] {
-    --modebar-bg: #16213e;
-    --detail-controls-bg: #16213e;
-    --map-topbar-bg: #16213e;
-    --map-detail-bg: #16213e;
-    --bottomsheet-bg: #16213e;
-    --modal-bg: #16213e;
-    --settings-panel-bg: #16213e;
-  }
-
-  .stat-card, .gate-chip, .gate-card, .detail-building, .shop-card,
-  .detail-search-results, .detail-section-label span, .gate-card-badge,
-  .detail-hero-badge, .welcome-badge, .campus-tag, .building-tag,
-  .map-count-badge, .mdp-hero-count, .mdp-shop-card, .map-gate-chip,
-  .modal-cat, .modal-tag, .loc-cell, .modal-card, .modal-close, .ds-clear,
-  .modal-content, .btn-back, .map-topbar-inner .btn-back,
-  .detail-section-tab, .detail-search input, .df-btn, .mdp-hero-close {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  /* 硬编码半透明背景在关模糊后会透出下层内容，手机端改为实底 */
-  .modal-content { background: #16213e; }
-  .mode-bar.compact { background: #16213e; }
-}
-
-/* ===== 手机端减特效：覆盖玻璃皮肤的强模糊与重阴影 ===== */
-@media (max-width: 768px) {
-  .stat-card,
-  .gate-chip,
-  .gate-card,
-  .detail-building,
-  .shop-card,
-  .detail-search-results,
-  .detail-section-label span,
-  .gate-card-badge,
-  .detail-hero-badge,
-  .welcome-badge,
-  .campus-tag,
-  .building-tag,
-  .map-count-badge,
-  .mdp-hero-count,
-  .mdp-shop-card,
-  .map-gate-chip,
-  .modal-cat,
-  .modal-tag,
-  .loc-cell,
-  .modal-card,
-  .modal-close,
-  .ds-clear,
-  .btn-back,
-  .map-topbar-inner .btn-back,
-  .detail-section-tab,
-  .detail-search input,
-  .df-btn,
-  .mdp-hero-close,
-  .modal-content,
-  .modal-hero.has-photo .modal-cat {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  .gate-card,
-  .detail-building,
-  .modal-content,
-  .btn-primary,
-  .marker-core {
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    --modebar-bg: #141414;
+    --detail-controls-bg: #141414;
+    --map-topbar-bg: #141414;
+    --map-detail-bg: #141414;
+    --bottomsheet-bg: #141414;
+    --modal-bg: #141414;
+    --settings-panel-bg: #111111;
   }
 }
