@@ -60,7 +60,10 @@ REST API（/api/gates、/api/pois、/api/comments …）
 | `api/` | client（fetch+JWT）、types、adapters（API 模型→前端模型）、端点函数 |
 | `contexts/DataContext.tsx` | useQuery 加载校门/优惠数据，失败回退静态数据 |
 | `contexts/AuthContext.tsx` | 登录态（JWT 存 localStorage）、注册/登录/登出 |
-| `App.tsx` | 全部视图：首页 / 校门列表 / 校门详情 / 地图 / 店铺弹窗（评论+收藏） |
+| `App.tsx` | 全部视图：首页（扉页）/ 校门列表 / 校门详情 / 探索页 / 店铺弹窗（评论+收藏） |
+| `components/Sidebar.tsx` | 全局导航：桌面左侧边栏，移动端自动变底部标签栏 |
+| `components/ExploreView.tsx` | 探索页：自绘 SVG 校园示意图（真实坐标投影）+ 场景筛选 |
+| `components/PromotionsView.tsx` | 薅羊毛日历独立页：按星期筛选的品牌优惠 |
 | `components/SettingsPanel.tsx` | 设置面板 + 账号登录/注册 |
 | `data.ts` | 原始业务数据（种子来源 + 离线回退） |
 
