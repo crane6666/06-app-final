@@ -1,12 +1,11 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from '../hooks/useTheme';
 import { useAuth } from '../contexts/AuthContext';
+import ThemeSwitch from './ThemeSwitch';
 import { login as apiLogin, register as apiRegister } from '../api';
 
 export default function SettingsPanel() {
   const [open, setOpen] = useState(false);
-  const { theme, setTheme, isGlass } = useTheme();
 
   return (
     <>
@@ -65,43 +64,9 @@ export default function SettingsPanel() {
               {/* Theme Toggle */}
               <div className="settings-section">
                 <label className="settings-label">主题风格</label>
-                <div className="theme-options">
-                  <button
-                    className={`theme-card ${theme === 'classic' ? 'active' : ''}`}
-                    onClick={() => setTheme('classic')}
-                  >
-                    <div className="theme-preview classic-preview">
-                      <div className="tp-bar" />
-                      <div className="tp-card" />
-                      <div className="tp-card-sm" />
-                    </div>
-                    <span className="theme-name">纸面 · 白昼</span>
-                    <span className="theme-desc">暖纸底色，印刷质感</span>
-                    {theme === 'classic' && <span className="theme-check">✓</span>}
-                  </button>
-
-                  <button
-                    className={`theme-card ${theme === 'glass' ? 'active' : ''}`}
-                    onClick={() => setTheme('glass')}
-                  >
-                    <div className="theme-preview glass-preview">
-                      <div className="tp-bar" />
-                      <div className="tp-card" />
-                      <div className="tp-card-sm" />
-                    </div>
-                    <span className="theme-name">夜印 · 掌灯</span>
-                    <span className="theme-desc">墨夜纸面，朱红提灯</span>
-                    {theme === 'glass' && <span className="theme-check">✓</span>}
-                  </button>
-                </div>
-
-                {/* Quick Toggle Switch */}
-                <div className="theme-quick-toggle" onClick={() => setTheme(isGlass ? 'classic' : 'glass')}>
-                  <span>{isGlass ? '◐' : '◑️'}</span>
-                  <span className="tqt-label">{isGlass ? '暗色模式' : '明亮模式'}</span>
-                  <div className={`tqt-switch ${isGlass ? 'on' : ''}`}>
-                    <div className="tqt-knob" />
-                  </div>
+                <div className="theme-row">
+                  <span className="theme-row-label">纸面 · 白昼 / 夜印 · 掌灯</span>
+                  <ThemeSwitch />
                 </div>
               </div>
 

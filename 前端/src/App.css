@@ -7,21 +7,21 @@
 /* ===== CSS VARIABLES ===== */
 :root[data-theme="classic"] {
   /* 纸面印刷 · 亮色：暖纸底 / 墨色文字 / 朱红点缀 */
-  --bg-body: #f5f1e8;
-  --bg-app: #f5f1e8;
+  --bg-body: #f8f4eb;
+  --bg-app: #f8f4eb;
   --text-primary: #23211c;
   --text-secondary: #6f6a5e;
   --text-tertiary: #a49e8f;
   --text-inverse: #f5f1e8;
-  --accent: #bc3f2c;
+  --accent: #c2401c;
   --card-bg: #fdfaf3;
   --card-border: 1px solid #d9d2c1;
   --card-shadow: 3px 3px 0 rgba(35,33,28,0.08);
   --card-shadow-hover: 5px 5px 0 rgba(35,33,28,0.14);
   --card-radius: 2px;
-  --btn-primary-bg: #bc3f2c;
+  --btn-primary-bg: #c2401c;
   --btn-primary-shadow: none;
-  --gradient-text: #bc3f2c;
+  --gradient-text: #c2401c;
   --badge-bg: #23211c;
   --badge-color: #f5f1e8;
   --modebar-bg: #fdfaf3;
@@ -65,7 +65,7 @@
   --settings-panel-shadow: -4px 0 0 rgba(35,33,28,0.12);
   --settings-backdrop: rgba(35,33,28,0.35);
   --settings-section-border: 1px solid #e5dfcf;
-  --fab-bg: #bc3f2c;
+  --fab-bg: #c2401c;
   --fab-color: #f5f1e8;
   --fab-shadow: 3px 3px 0 rgba(35,33,28,0.25);
   --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(30,26,20,0.55) 100%);
@@ -87,21 +87,21 @@
 
 :root[data-theme="glass"] {
   /* 夜间印刷 · 暗色：墨蓝黑纸面 / 米白文字 / 朱红提亮 */
-  --bg-body: #171410;
-  --bg-app: #171410;
+  --bg-body: #15120e;
+  --bg-app: #15120e;
   --text-primary: #efe9db;
   --text-secondary: #a39d8c;
   --text-tertiary: #6e695c;
   --text-inverse: #171410;
-  --accent: #d95d43;
+  --accent: #e06a4a;
   --card-bg: #201c16;
   --card-border: 1px solid #383226;
   --card-shadow: 3px 3px 0 rgba(0,0,0,0.35);
   --card-shadow-hover: 5px 5px 0 rgba(0,0,0,0.5);
   --card-radius: 2px;
-  --btn-primary-bg: #d95d43;
+  --btn-primary-bg: #e06a4a;
   --btn-primary-shadow: none;
-  --gradient-text: #d95d43;
+  --gradient-text: #e06a4a;
   --badge-bg: #efe9db;
   --badge-color: #171410;
   --modebar-bg: #201c16;
@@ -145,7 +145,7 @@
   --settings-panel-shadow: -4px 0 0 rgba(0,0,0,0.4);
   --settings-backdrop: rgba(0,0,0,0.55);
   --settings-section-border: 1px solid #332d21;
-  --fab-bg: #d95d43;
+  --fab-bg: #e06a4a;
   --fab-color: #f5f1e8;
   --fab-shadow: 3px 3px 0 rgba(0,0,0,0.4);
   --gate-card-img-overlay: linear-gradient(to bottom, transparent 40%, rgba(15,12,8,0.6) 100%);
@@ -2003,3 +2003,82 @@ img { max-width: 100%; height: auto; }
 .promo-body { padding: 12px 16px 0; }
 .promo-day-title em { float: right; font-style: normal; font-size: 11px; font-weight: 500; color: var(--text-tertiary); }
 @media (min-width: 861px) { .promo-body { padding: 12px 22px 0; } }
+
+/* ===== 昼夜动画开关（太阳自转 / 月亮摇摆） ===== */
+.switch {
+  font-size: 17px;
+  position: relative;
+  display: inline-block;
+  width: 64px;
+  height: 34px;
+  flex-shrink: 0;
+}
+.switch .input { opacity: 0; width: 0; height: 0; }
+.switch .slider {
+  position: absolute; cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #efdfb6;
+  border: 1px solid var(--card-border);
+  transition: .4s;
+  border-radius: 30px;
+}
+.switch .slider:before {
+  position: absolute; content: "";
+  height: 26px; width: 26px;
+  border-radius: 20px;
+  left: 3px; bottom: 3px;
+  z-index: 2;
+  background-color: #fffdf6;
+  box-shadow: 0 1px 4px rgba(35,33,28,0.35);
+  transition: .4s;
+}
+.switch .sun svg {
+  position: absolute; top: 6px; left: 36px;
+  z-index: 1; width: 21px; height: 21px;
+  color: #c98a1e;
+  animation: rotate 15s linear infinite;
+}
+.switch .moon svg {
+  position: absolute; top: 6px; left: 8px;
+  z-index: 1; width: 21px; height: 21px;
+  color: #efe7d2;
+  animation: tilt 5s linear infinite;
+}
+@keyframes rotate { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@keyframes tilt {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+  100% { transform: rotate(0deg); }
+}
+.switch .input:checked + .slider { background-color: #23201a; }
+.switch .input:focus + .slider { box-shadow: 0 0 0 2px var(--accent); }
+.switch .input:checked + .slider:before { transform: translateX(30px); background-color: #f1ebdc; }
+
+/* 侧边栏 / 设置面板里的开关行 */
+.side-theme-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 8px 10px;
+  border: var(--card-border); border-radius: 2px;
+  background: var(--card-bg);
+}
+.side-theme-row .st-label { font-size: 12px; color: var(--text-secondary); letter-spacing: 1px; }
+.theme-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 14px;
+  background: var(--card-bg); border: var(--card-border);
+}
+.theme-row-label { font-size: 12.5px; color: var(--text-secondary); letter-spacing: 1px; }
+
+/* ===== 纸张肌理（全屏细颗粒，印刷质感） ===== */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px;
+}
+
+/* ===== 主题微调：更亮的纸面 / 更鲜的朱红 ===== */
