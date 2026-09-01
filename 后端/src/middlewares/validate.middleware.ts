@@ -1,53 +1,50 @@
 import { Request, Response, NextFunction } from 'express';
-import { ZodSchema, ZodError } from 'zod';
+import { ZodSchema } from 'zod';
 import { AppError } from './error.middleware';
 
-/**
- * Zod 请求验证中间件
- * 自动验证请求体并格式化错误信息
- * 
- * 使用方式:
- * router.post('/register', validate(registerSchema), registerHandler)
- */
-export const validate = (schema: ZodSchema) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
+function parseOrThrow(schema: ZodSchema, data: unknown) {
+  const result = schema.safeParse(data);
+  if (!result.success) {
+    const formattedErrors = result.error.errors.map((err) => ({
+      field: err.path.join('.'),
+      message: err.message,
+    }));
+    throw new AppError(
+      `请求参数验证失败: ${formattedErrors.map((e) => `${e.field}: ${e.message}`).join(', ')}`,
+      400,
+      'VALIDATION_ERROR'
+    );
+  }
+  return result.data;
+}
+
+/** 校验请求体，验证通过后用解析结果替换 req.body */
+export const validate =
+  (schema: ZodSchema) =>
+  (req: Request, _res: Response, next: NextFunction): void => {
     try {
-      const result = schema.safeParse(req.body);
-
-      if (!result.success) {
-        // 格式化 Zod 错误信息
-        const formattedErrors = result.error.errors.map((err) => ({
-          field: err.path.join('.'),
-          message: err.message,
-        }));
-
-        throw new AppError(
-          `请求参数验证失败: ${formattedErrors.map(e => `${e.field}: ${e.message}`).join(', ')}`,
-          400,
-          'VALIDATION_ERROR'
-        );
-      }
-
-      // 用验证后的数据替换 req.body
-      req.body = result.data;
+      req.body = parseOrThrow(schema, req.body);
       next();
     } catch (error) {
       next(error);
     }
   };
-};
 
-/**
- * 异步处理包装器
- * 自动捕获路由处理函数中的异步错误
- * 
- * 使用方式:
- * router.get('/', asyncHandler(async (req, res) => { ... }))
- */
-export const asyncHandler = (
-  fn: (req: Request, res: Response, next: NextFunction) => Promise<void>
-) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
+/** 校验 query 参数，验证通过后用解析结果替换 req.query */
+export const validateQuery =
+  (schema: ZodSchema) =>
+  (req: Request, _res: Response, next: NextFunction): void => {
+    try {
+      req.query = parseOrThrow(schema, req.query) as typeof req.query;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+
+/** 异步处理包装器：自动捕获路由处理函数中的异步错误 */
+export const asyncHandler =
+  (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) =>
+  (req: Request, res: Response, next: NextFunction): void => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };
-};
