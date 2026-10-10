@@ -1,60 +1,93 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchGates, fetchPromotions } from '../api';
-import { GATES, PROMOTIONS, searchAllShops as searchStatic, type Gate, type Promotion } from '../data';
+import { type Gate, type Promotion } from '../data';
+
+/** 静态数据文件（与 API 走同一适配层，前后端共用同一份 JSON） */
+const DATA_BASE = `${import.meta.env.BASE_URL}data`;
+
+async function fetchStaticJson<T>(file: string): Promise<T> {
+  const res = await fetch(`${DATA_BASE}/${file}`);
+  if (!res.ok) throw new Error(`静态数据加载失败: ${file}`);
+  return res.json() as Promise<T>;
+}
+
+interface AppData {
+  gates: Gate[];
+  promotions: Promotion[];
+  source: 'api' | 'static';
+}
 
 const PROMO_DAY_ORDER: Promotion['dayGroup'][] = ['周一', '周二', '周三', '周四', '周五', '周末', '每月'];
 
 interface DataContextValue {
-  /** 当前生效的校门数据（API 加载失败时回退为内置静态数据） */
+  /** 当前生效的校门数据（API 加载失败时回退为静态 JSON） */
   gates: Gate[];
   promotions: Promotion[];
   promoDayOrder: Promotion['dayGroup'][];
-  /** 数据来源：'api' 为后端实时数据，'static' 为内置回退数据 */
+  /** 数据来源：'api' 为后端实时数据，'static' 为静态 JSON 数据 */
   source: 'api' | 'static';
   loading: boolean;
-  searchAllShops: typeof searchStatic;
+  /** 数据加载失败（API 与静态 JSON 都不可用），界面应引导重试 */
+  error: boolean;
+  /** 重新拉取数据 */
+  refetch: () => void;
+  searchAllShops: (query: string) => { shop: Gate['insideSpots'][number]; gate: Gate; building?: string; floor?: string; direction: string }[];
 }
 
 const DataContext = createContext<DataContextValue>({
-  gates: GATES,
-  promotions: PROMOTIONS,
+  gates: [],
+  promotions: [],
   promoDayOrder: PROMO_DAY_ORDER,
   source: 'static',
-  loading: false,
-  searchAllShops: searchStatic,
+  loading: true,
+  error: false,
+  refetch: () => {},
+  searchAllShops: () => [],
 });
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery<AppData>({
     queryKey: ['app-data'],
-    queryFn: async () => {
-      const [gates, promotions] = await Promise.all([fetchGates(), fetchPromotions()]);
-      return {
-        gates,
-        promotions: promotions.map((p) => ({
-          ...p,
-          emoji: '',
-          note: p.note ?? undefined,
-          dayGroup: p.dayGroup as Promotion['dayGroup'],
-        })),
-      };
+    queryFn: async (): Promise<AppData> => {
+      try {
+        const [gates, promotions] = await Promise.all([fetchGates(), fetchPromotions()]);
+        return {
+          gates,
+          promotions: promotions.map((p) => ({
+            ...p,
+            emoji: '',
+            note: p.note ?? undefined,
+            dayGroup: p.dayGroup as Promotion['dayGroup'],
+          })),
+          source: 'api',
+        };
+      } catch {
+        // API 未配置或不可用：回退到与后端同源的静态 JSON
+        const [gates, promotions] = await Promise.all([
+          fetchStaticJson<Gate[]>('gates.json'),
+          fetchStaticJson<Promotion[]>('promotions.json'),
+        ]);
+        return { gates, promotions, source: 'static' };
+      }
     },
     staleTime: 5 * 60 * 1000,
     retry: 1,
   });
 
   const value = useMemo<DataContextValue>(() => {
-    const gates = data?.gates ?? GATES;
+    const gates = data?.gates ?? [];
     return {
       gates,
-      promotions: data?.promotions ?? PROMOTIONS,
+      promotions: data?.promotions ?? [],
       promoDayOrder: PROMO_DAY_ORDER,
-      source: data ? 'api' : 'static',
+      source: data?.source ?? 'static',
       loading: isLoading,
+      error: isError && !data,
+      refetch: () => { refetch(); },
       searchAllShops: (query: string) => searchStaticOn(gates, query),
     };
-  }, [data, isLoading]);
+  }, [data, isLoading, isError, refetch]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }

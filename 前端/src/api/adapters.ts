@@ -16,6 +16,7 @@ export function toShop(poi: ApiPoi): Shop {
     photo: poi.images ?? undefined,
     lat: poi.latitude ?? undefined,
     lng: poi.longitude ?? undefined,
+    lastVerifiedAt: poi.lastVerifiedAt ?? null,
   };
 }
 

@@ -27,6 +27,8 @@ export interface ApiPoi {
   gateId?: string | null;
   buildingId?: string | null;
   floorId?: string | null;
+  /** 最近实地核实日期（YYYY-MM-DD），后端未上该列时为 null */
+  lastVerifiedAt?: string | null;
 }
 
 export interface ApiFloor {
@@ -71,6 +73,11 @@ export interface ApiPromotion {
   type: string;
   note: string | null;
   dayGroup: string;
+  /** 以下可信度字段后端未上列时为 null，界面按"待核实"展示 */
+  validUntil?: string | null;
+  conditions?: string | null;
+  source?: string | null;
+  verifiedAt?: string | null;
 }
 
 export interface ApiComment {

@@ -1,0 +1,245 @@
+/* ============================================
+   WelcomeOnboarding · 便签纸掉落引导层
+   设计语言沿用 classic 主题：暖纸底 / 墨色边框 / 朱红强调 / 硬阴影 / 零圆角
+   --------------------------------------------
+   动画参数速查：
+   - 掉落错峰延迟：.wo-note 的 animation-delay（下方按 nth-of-type 给值，亦可内联 style）
+   - 每张便签最终角度：组件内联 style 的 --rot（-8deg ~ +8deg）
+   - 掉落总时长：--wo-drop-duration（默认 900ms，单张）
+   - 缓动：animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1)
+   ============================================ */
+
+:root {
+  --z-welcome: 1500; /* 高于 modal(1000)，低于 settings(2000) */
+  --wo-drop-duration: 900ms;
+  --wo-stagger: 160ms;
+  --wo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-welcome);
+  background: var(--modal-overlay-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  overflow-y: auto;
+}
+
+/* 不显眼的跳过入口（右上角） */
+.wo-skip {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: calc(var(--z-welcome) + 1);
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px 10px;
+  opacity: 0.75;
+}
+.wo-skip:hover { opacity: 1; text-decoration: underline; }
+.wo-skip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+
+/* ===== 便签堆叠区 ===== */
+.wo-stack {
+  position: relative;
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.wo-note {
+  --rot: 0deg; /* 组件内联覆盖：最终落点角度 */
+  position: relative;
+  width: 100%;
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  padding: 26px 26px 24px;
+  transform: rotate(var(--rot));
+  animation: wo-note-drop var(--wo-drop-duration) var(--wo-ease) backwards;
+}
+/* 错峰掉落：第 1/2/3 张 */
+.wo-stack > .wo-note:nth-of-type(1) { animation-delay: 0ms; }
+.wo-stack > .wo-note:nth-of-type(2) { animation-delay: var(--wo-stagger); }
+.wo-stack > .wo-note:nth-of-type(3) { animation-delay: calc(var(--wo-stagger) * 2); }
+
+/* 纸张质感：顶部胶纸条 + 极轻纸纹（纯 CSS 渐变，无外部图片） */
+.wo-note::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 84px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(194, 64, 28, 0.14);
+  border: 1px solid rgba(35, 33, 28, 0.18);
+  pointer-events: none;
+}
+.wo-note::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(35, 33, 28, 0.012) 0,
+    rgba(35, 33, 28, 0.012) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* 掉落 + 落地回弹 + 左右摆动归位 */
+@keyframes wo-note-drop {
+  0%   { transform: translateY(-120vh) rotate(calc(var(--rot) * 2.4)); opacity: 0; }
+  55%  { transform: translateY(0)      rotate(var(--rot));            opacity: 1; }
+  72%  { transform: translateY(-12px)  rotate(calc(var(--rot) * -0.55)); }
+  86%  { transform: translateY(0)      rotate(calc(var(--rot) * 0.75)); }
+  100% { transform: translateY(0)      rotate(var(--rot)); }
+}
+
+/* 装饰小便签 */
+.wo-note--mini {
+  width: min(420px, 88%);
+  padding: 14px 18px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.wo-note--mini::before { width: 56px; height: 14px; top: -7px; }
+
+/* ===== 便签内容排版 ===== */
+.wo-kicker {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.wo-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 5vw, 34px);
+  line-height: 1.25;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.wo-sub {
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.wo-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.wo-btn-primary {
+  font: inherit;
+  font-size: 15px;
+  padding: 11px 26px;
+  background: var(--btn-primary-bg);
+  color: var(--text-inverse);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  cursor: pointer;
+  transition: transform 150ms var(--wo-ease), box-shadow 150ms var(--wo-ease);
+}
+.wo-btn-primary:hover { transform: translate(-1px, -1px); box-shadow: var(--card-shadow-hover); }
+.wo-btn-primary:active { transform: translate(2px, 2px); box-shadow: none; }
+.wo-btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wo-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: var(--card-shadow); }
+
+.wo-btn-ghost {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 18px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: none;
+  cursor: pointer;
+}
+.wo-btn-ghost:hover { color: var(--text-primary); text-decoration: underline; }
+.wo-btn-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== 表单元素（昵称 / 头像 / 登录） ===== */
+.wo-field { margin-bottom: 18px; }
+.wo-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+}
+.wo-input {
+  font: inherit;
+  font-size: 15px;
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--input-bg);
+  border: var(--input-border);
+  color: var(--text-primary);
+}
+.wo-input:focus { outline: none; border-color: var(--input-focus); box-shadow: 2px 2px 0 rgba(35, 33, 28, 0.35); }
+.wo-input::placeholder { color: var(--text-tertiary); }
+
+.wo-avatar-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 10px;
+}
+.wo-avatar {
+  font-size: 22px;
+  line-height: 1;
+  padding: 9px 0;
+  background: var(--card-bg);
+  border: var(--card-border);
+  cursor: pointer;
+  transition: transform 150ms var(--wo-ease), box-shadow 150ms var(--wo-ease);
+}
+.wo-avatar:hover { transform: translateY(-2px); }
+.wo-avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wo-avatar.active {
+  background: var(--accent);
+  box-shadow: var(--card-shadow);
+}
+
+.wo-auth-tabs { display: flex; gap: 0; margin-bottom: 16px; }
+.wo-auth-tabs button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 20px;
+  background: var(--sectiontab-bg);
+  border: var(--sectiontab-border);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.wo-auth-tabs button.active {
+  background: var(--sectiontab-active-bg);
+  color: var(--sectiontab-active-color);
+}
+.wo-auth-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wo-error {
+  font-size: 13px;
+  color: var(--danger);
+  margin: 4px 0 12px;
+}
+
+/* ===== 响应式：移动端纵向堆叠 + 字号自适应 ===== */
+@media (max-width: 640px) {
+  .wo-overlay { align-items: flex-start; padding-top: 56px; }
+  .wo-note { padding: 22px 18px 20px; }
+  .wo-note--mini { width: 100%; }
+}
+
+/* ===== 减少动态：直接静态呈现，不掉落 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .wo-note { animation: none; }
+  .wo-btn-primary, .wo-avatar { transition: none; }
+}

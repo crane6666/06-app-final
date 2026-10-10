@@ -8,28 +8,14 @@ body {
 }
 
 /* 暗色下搜索图标、文字点缀 */
-.gate-card-link { color: #818cf8; }
-.mdp-s-dir.in { background: rgba(46,125,50,0.2); color: #81c784; }
-.mdp-s-dir.out { background: rgba(230,81,0,0.15); color: #ff9800; }
-.mdp-recommend { background: #1a1a1a; }
+.gate-card-link { color: var(--accent); }
 .page-footer { color: rgba(255,255,255,0.25); }
-.map-sheet-handle { background: rgba(255,255,255,0.2); }
-
-/* LEAFLET 暗色底 */
-.leaflet-container { background: #0a0a0a !important; }
-.leaflet-popup-content-wrapper {
-  background: #141414 !important;
-  border: 1px solid #242424 !important;
-}
-.leaflet-popup-tip { background: #141414 !important; }
 
 /* 手机端：吸顶栏/悬浮层实底（暗色） */
 @media (max-width: 768px) {
   :root[data-theme="glass"] {
     --modebar-bg: #141414;
     --detail-controls-bg: #141414;
-    --map-topbar-bg: #141414;
-    --map-detail-bg: #141414;
     --bottomsheet-bg: #141414;
     --modal-bg: #141414;
     --settings-panel-bg: #111111;

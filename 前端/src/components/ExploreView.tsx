@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Compass, X, ArrowRight } from 'lucide-react';
+import { Compass, X, ArrowRight, MapPinOff } from 'lucide-react';
 import { CATEGORIES, getCategoryColor, getTotalShopCount } from '../data';
 import type { Gate, Building, Shop } from '../data';
 import { useAppData } from '../contexts/DataContext';
+import VerifyBadge from './VerifyBadge';
+import EmptyState from './EmptyState';
 import { GATE_COLORS } from '../theme';
 
 /**
@@ -98,7 +100,12 @@ export default function ExploreView({ onOpenShop, onViewList, initialGate, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, scenario, query, allShops]);
 
-  const shown = results.slice(0, 36);
+  const [limit, setLimit] = useState(36);
+  // 切换筛选/搜索/选中项时重置分页
+  const resetKey = `${selected?.type ?? ''}-${selected?.gate.id ?? ''}-${selected?.building?.id ?? ''}-${scenario}-${query}`;
+  const [lastKey, setLastKey] = useState(resetKey);
+  if (resetKey !== lastKey) { setLastKey(resetKey); setLimit(36); }
+  const shown = results.slice(0, limit);
 
   const selectedName = selected?.type === 'gate' ? selected.gate.name : selected?.building?.name ?? '';
   const selectedDesc = selected?.type === 'gate' ? selected.gate.description : selected?.building?.description ?? '';
@@ -116,7 +123,7 @@ export default function ExploreView({ onOpenShop, onViewList, initialGate, initi
       <div className="explore-toolbar">
         <div className="detail-search">
           <input type="text" placeholder="搜索店铺名称…" value={query} onChange={e => setQuery(e.target.value)} />
-          {query && <button className="ds-clear" onClick={() => setQuery('')}>✕</button>}
+          {query && <button className="ds-clear" aria-label="清除搜索" onClick={() => setQuery('')}>✕</button>}
         </div>
         <div className="detail-filters">
           <button className={`df-btn ${scenario === 'all' ? 'active' : ''}`} onClick={() => setScenario('all')}>全部</button>
@@ -257,11 +264,21 @@ export default function ExploreView({ onOpenShop, onViewList, initialGate, initi
       {/* 结果网格 */}
       <main className="explore-results">
         {shown.length === 0 ? (
-          <div className="empty">没有符合条件的店铺</div>
+          <EmptyState
+            icon={<MapPinOff size={22} strokeWidth={1.6} />}
+            title="没有符合条件的店铺"
+            hint="换个场景或关键词试试，好店总有一款适合你"
+            action={{ label: '清除全部筛选', onClick: () => { setScenario('all'); setQuery(''); setSelected(null); } }}
+          />
         ) : (
           <>
             {results.length > shown.length && (
-              <p className="explore-more-hint">只显示前 {shown.length} 家，共 {results.length} 家 · 试试用筛选或搜索缩小范围</p>
+              <>
+                <p className="explore-more-hint">已显示 {shown.length} / {results.length} 家</p>
+                <button className="btn-ghost explore-loadmore" onClick={() => setLimit(l => l + 36)}>
+                  加载更多（剩余 {results.length - shown.length} 家）↓
+                </button>
+              </>
             )}
             <div className="shop-grid">
               {shown.map((e, i) => (
@@ -271,6 +288,7 @@ export default function ExploreView({ onOpenShop, onViewList, initialGate, initi
                   <span className="sc-name">{e.shop.name}</span>
                   <span className="sc-cat"><span className="cat-dot" style={{ '--cat-dot-color': getCategoryColor(e.shop.category) } as React.CSSProperties} /> {e.gate.shortName}{e.building ? ` · ${e.building}` : ''}</span>
                   {e.shop.price && <span className="sc-loc">{e.shop.price}</span>}
+                  <VerifyBadge date={e.shop.lastVerifiedAt} />
                 </button>
               ))}
             </div>

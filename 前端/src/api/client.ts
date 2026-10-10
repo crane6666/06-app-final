@@ -1,4 +1,6 @@
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
+// 开发环境默认连本地后端；生产环境必须由 VITE_API_BASE_URL 显式配置，
+// 未配置时置空并短路请求（避免向 localhost 发无效请求），DataContext 会自动回退到内置静态数据。
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:3000' : '');
 
 export class ApiError extends Error {
   code: string;
@@ -29,6 +31,7 @@ interface ApiEnvelope<T> {
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (!BASE_URL) throw new ApiError('当前为离线数据模式', 0, 'OFFLINE');
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {

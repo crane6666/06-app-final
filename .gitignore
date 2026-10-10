@@ -27,3 +27,10 @@ logs/
 # 编辑器/系统
 .DS_Store
 Thumbs.db
+
+# 预渲染浏览器配置（本机 Chrome profile，含缓存与登录态，勿入库）
+.prerender-profile/
+前端/.prerender-profile/
+
+# 部署压缩包
+燕大生活指南-部署包.zip

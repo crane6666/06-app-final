@@ -1,0 +1,176 @@
+/* ============================================
+   TodayView · 「今日」桌面（安卓小组件风）
+   沿用全站 classic 主题变量：纸面卡片 + 2px 墨线 + 硬阴影
+   ============================================ */
+
+.today-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px 32px;
+  position: relative;
+  z-index: var(--z-base);
+}
+
+/* ===== 页头 ===== */
+.today-header { text-align: center; padding-top: 40px; margin-bottom: 30px; }
+.today-date {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 5.4vw, 42px);
+  line-height: 1.2;
+  color: var(--text-primary);
+  margin: 0 0 10px;
+}
+.today-greeting { font-size: 14px; line-height: 1.9; color: var(--text-secondary); }
+.today-clock {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin: 2px 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+.today-stats-line { font-size: 12px; letter-spacing: 1px; color: var(--text-tertiary); margin-top: 10px; }
+
+/* ===== 小组件网格 ===== */
+.today-grid {
+  width: 100%;
+  max-width: 880px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+
+/* 单个小组件卡片：纸张感（细边框 + 硬阴影） */
+.tw {
+  background: var(--card-bg);
+  border: var(--card-border);
+  box-shadow: var(--card-shadow);
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tw:hover { box-shadow: var(--card-shadow-hover); transform: translate(-1px, -1px); }
+.tw-wide { grid-column: 1 / -1; }
+
+.tw-title {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-tertiary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tw-title::after { content: ''; flex: 1; height: 1px; background: var(--card-border); opacity: 0.4; }
+
+.tw-fallback { font-size: 13px; color: var(--text-tertiary); padding: 10px 0 6px; }
+
+/* ===== 天气卡 ===== */
+.tw-weather-body { display: flex; flex-direction: column; gap: 12px; }
+.tw-weather-main { display: flex; align-items: baseline; gap: 12px; }
+.tw-weather-emoji { font-size: 34px; line-height: 1; }
+.tw-weather-temp {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-primary);
+}
+.tw-weather-text { font-size: 15px; color: var(--text-secondary); }
+.tw-weather-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tw-weather-meta span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border);
+  padding: 3px 10px;
+  background: var(--modal-card-bg);
+}
+
+/* ===== 穿搭卡 ===== */
+.tw-outfit-body { display: flex; flex-direction: column; gap: 8px; }
+.tw-outfit-emoji { font-size: 30px; line-height: 1; }
+.tw-outfit-main { font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.6; }
+.tw-outfit-extra { font-size: 12.5px; color: var(--accent); line-height: 1.6; }
+
+/* ===== 今日吃什么 ===== */
+.tw-pick {
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px;
+  flex: 1;
+}
+.tw-pick-emoji { font-size: 30px; line-height: 1; }
+.tw-pick-name { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+.tw-pick-meta { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+.tw-pick-cta { font-size: 12.5px; font-weight: 600; color: var(--cat-color, var(--accent)); margin-top: auto; padding-top: 6px; }
+.tw-pick:hover .tw-pick-cta { text-decoration: underline; }
+.tw-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ===== 优惠卡 ===== */
+.tw-deals { display: flex; flex-direction: column; }
+.tw-deal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 2px;
+  border-bottom: 1px dashed var(--card-border);
+}
+.tw-deal:last-child { border-bottom: none; }
+.tw-deal-brand { font-size: 13.5px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+.tw-deal-brand em {
+  font-style: normal; font-size: 10px; font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid var(--card-border); border-radius: 2px;
+  padding: 0 5px; line-height: 1.5;
+}
+.tw-deal-text { font-size: 12px; color: var(--accent); font-weight: 600; text-align: right; }
+.tw-deal-trust { flex-basis: 100%; font-size: 10.5px; color: var(--text-tertiary); }
+.tw-deal { flex-wrap: wrap; }
+.tw-more {
+  margin-top: 14px;
+  align-self: center;
+  font: inherit;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 1px;
+  color: var(--accent);
+  background: none; border: none; cursor: pointer;
+}
+.tw-more:hover { text-decoration: underline; }
+.tw-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ===== 燕小食卡（沿用原 xiaoshi-seal / xiaoshi-input-mock 样式） ===== */
+.tw-xiaoshi-body { display: flex; gap: 16px; align-items: flex-start; }
+.tw-xiaoshi-body .xiaoshi-seal { margin: 0; flex-shrink: 0; }
+.tw-xiaoshi-text { flex: 1; min-width: 0; }
+.tw-xiaoshi-text > p { font-size: 13.5px; line-height: 1.9; color: var(--text-secondary); margin-bottom: 12px; }
+.tw-xiaoshi-text .xiaoshi-input-mock { margin-top: 0; }
+
+/* ===== 主 CTA ===== */
+.today-cta { display: flex; justify-content: center; margin-bottom: 12px; }
+.today-page .page-footer { margin-top: auto; padding-bottom: 8px; }
+
+/* ===== 响应式：移动端单列 ===== */
+@media (max-width: 640px) {
+  .today-grid { grid-template-columns: 1fr; }
+  .tw-wide { grid-column: auto; }
+  .today-header { padding-top: 28px; }
+}
+
+/* ===== 减少动态 ===== */
+@media (prefers-reduced-motion: reduce) {
+  .tw { transition: none; }
+}

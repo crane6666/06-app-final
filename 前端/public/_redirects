@@ -1,0 +1,2 @@
+# Netlify / Cloudflare Pages：所有未知路径回退到 index.html（history 路由必需）
+/*    /index.html   200

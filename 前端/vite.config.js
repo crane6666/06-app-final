@@ -3,7 +3,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: './',
+  // history 模式 + 预渲染要求绝对基路径，资源以 / 开头，任意层级路由都能加载
+  base: '/',
   plugins: [react()],
   server: {
     port: 5173,
